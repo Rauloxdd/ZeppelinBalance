@@ -12,8 +12,17 @@ import FormGasto from './pantallas/FormGasto';
 import Layout from './ui/Layout';
 
 function Contenido() {
-  const { usuario, cargando } = useSesion();
+  const { usuario, cargando, haySesion, error, salir } = useSesion();
   if (cargando) return <p>Cargando…</p>;
+  if (!usuario && haySesion) {
+    return (
+      <main className="ingreso">
+        <h1>ZeppelinBalance</h1>
+        <p className="error" role="alert">No pudimos cargar tu perfil{error ? `: ${error}` : ' (tu usuario no está habilitado)'}.</p>
+        <button type="button" onClick={() => void salir()}>Salir</button>
+      </main>
+    );
+  }
   if (!usuario) return <Ingreso />;
   return (
     <BrowserRouter>

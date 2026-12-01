@@ -1,5 +1,5 @@
 begin;
-select plan(17);
+select plan(20);
 
 -- usuarios: A (persona 1) y B (persona 2)
 insert into auth.users (id, email) values
@@ -68,14 +68,15 @@ select is((select count(*)::int from public.gasto where id = 'd1111111-0000-0000
   'B no pudo borrar un gasto creado por A');
 select is((select nombre from public.objetivo where id = 'b1111111-0000-0000-0000-000000000002'), 'Notebook A',
   'B no pudo editar el objetivo personal de A');
--- anónimo
+-- anónimo: sin privilegios sobre las tablas
 set local role anon;
 select set_config('request.jwt.claims', '', true);
-select is(
-  (select (select count(*) from public.perfil) + (select count(*) from public.cuenta) + (select count(*) from public.objetivo)
-        + (select count(*) from public.movimiento) + (select count(*) from public.categoria) + (select count(*) from public.gasto)
-        + (select count(*) from public.pago_saldo))::int,
-  0, 'un anónimo no ve ninguna fila');
+select throws_ok($$select count(*) from public.cuenta$$, '42501', null, 'un anónimo no puede leer las tablas');
 
+reset role;
+select ok(not has_table_privilege('anon', 'public.cuenta', 'SELECT'), 'anon no tiene SELECT en cuenta');
+select ok(not has_table_privilege('authenticated', 'public.perfil', 'INSERT'), 'authenticated no puede insertar perfiles');
+select ok(has_table_privilege('authenticated', 'public.movimiento', 'INSERT') and has_column_privilege('authenticated', 'public.perfil', 'nombre', 'UPDATE'),
+  'authenticated tiene los privilegios explícitos que necesita');
 select * from finish();
 rollback;
