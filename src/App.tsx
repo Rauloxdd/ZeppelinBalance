@@ -1,11 +1,36 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { SesionProvider, useSesion } from './sesion/SesionProvider';
 import Ingreso from './pantallas/Ingreso';
+import Inicio from './pantallas/Inicio';
+import Objetivos from './pantallas/Objetivos';
+import DetalleObjetivo from './pantallas/DetalleObjetivo';
+import Gastos from './pantallas/Gastos';
+import Cuentas from './pantallas/Cuentas';
+import Ajustes from './pantallas/Ajustes';
+import FormAporte from './pantallas/FormAporte';
+import FormGasto from './pantallas/FormGasto';
+import Layout from './ui/Layout';
 
 function Contenido() {
   const { usuario, cargando } = useSesion();
-  if (cargando) return <p>Cargando…</p>;
+  if (cargando) return <p>Cargandoâ€¦</p>;
   if (!usuario) return <Ingreso />;
-  return <h1>Ahorro y gastos</h1>;
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/objetivos" element={<Objetivos />} />
+          <Route path="/objetivos/:id" element={<DetalleObjetivo />} />
+          <Route path="/gastos" element={<Gastos />} />
+          <Route path="/cuentas" element={<Cuentas />} />
+          <Route path="/ajustes" element={<Ajustes />} />
+          <Route path="/nuevo/aporte" element={<FormAporte />} />
+          <Route path="/nuevo/gasto" element={<FormGasto />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
 export default function App() {

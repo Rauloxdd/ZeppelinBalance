@@ -19,27 +19,27 @@ describe('Gastos', () => {
   test('mes actual con totales y cambio de mes', async () => {
     render(<MemoryRouter><Gastos /></MemoryRouter>);
     expect(screen.getByText('diciembre de 2026')).toBeInTheDocument();
-    expect(screen.getByText('Alquiler ? 2.000.000')).toBeInTheDocument();
-    expect(screen.getByText('Súper ? 300.000')).toBeInTheDocument();
-    expect(screen.getByText('Pagaste ? 2.000.000 / te corresponde ? 1.350.000')).toBeInTheDocument();
+    expect(screen.getByText('Alquiler â‚² 2.000.000')).toBeInTheDocument();
+    expect(screen.getByText('SÃºper â‚² 300.000')).toBeInTheDocument();
+    expect(screen.getByText('Pagaste â‚² 2.000.000 / te corresponde â‚² 1.350.000')).toBeInTheDocument();
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(screen.getByRole('button', { name: 'Mes anterior' }));
     expect(screen.getByText('noviembre de 2026')).toBeInTheDocument();
-    expect(screen.queryByText('Alquiler ? 2.000.000')).toBeNull();
+    expect(screen.queryByText('Alquiler â‚² 2.000.000')).toBeNull();
   });
 });
 
 describe('FormGasto', () => {
-  test('precarga el % de la categoría y permite cambiarlo', async () => {
+  test('precarga el % de la categorÃ­a y permite cambiarlo', async () => {
     render(<MemoryRouter><FormGasto /></MemoryRouter>);
-    expect(screen.getByText('Vos 60% · Ana 40%')).toBeInTheDocument();
+    expect(screen.getByText('Vos 60% Â· Ana 40%')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Monto'), '100.000');
     await userEvent.clear(screen.getByLabelText('Tu %'));
     await userEvent.type(screen.getByLabelText('Tu %'), '70');
-    expect(screen.getByText('Vos 70% · Ana 30%')).toBeInTheDocument();
+    expect(screen.getByText('Vos 70% Â· Ana 30%')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(crearGasto).toHaveBeenCalledWith(expect.objectContaining({ monto: 100000, pct_persona1: 70, pago: 'u1', categoria_id: 'k1' }));
   });
-  test('monto inválido no envía', async () => {
+  test('monto invÃ¡lido no envÃ­a', async () => {
     render(<MemoryRouter><FormGasto /></MemoryRouter>);
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(crearGasto).not.toHaveBeenCalled();

@@ -30,8 +30,8 @@ export default function FormAporte() {
   async function guardar() {
     setError(null);
     const m = parseGs(monto);
-    if (!objetivo || !cuentaId) { setError('Elegí objetivo y cuenta'); return; }
-    if (m === null || m <= 0) { setError('Escribí un monto mayor a 0'); return; }
+    if (!objetivo || !cuentaId) { setError('ElegÃ­ objetivo y cuenta'); return; }
+    if (m === null || m <= 0) { setError('EscribÃ­ un monto mayor a 0'); return; }
     if (tipo === 'retiro' && !puedeRetirar(movimientos, objetivo.id, m)) { setError('No hay tanto en este objetivo'); return; }
     if (tipo === 'asignacion' && !puedeAsignar(movimientos, cuentaId, m)) {
       setError(`Esa cuenta tiene ${formatGs(Math.max(0, sinAsignar(movimientos, cuentaId)))} sin asignar`);
@@ -62,12 +62,12 @@ export default function FormAporte() {
       </label>
       <label>Cuenta
         <select value={cuentaId} onChange={(e) => setCuentaElegida(e.target.value)}>
-          {permitidas.map((c) => <option key={c.id} value={c.id}>{`${c.banco} · ${c.nombre}`}</option>)}
+          {permitidas.map((c) => <option key={c.id} value={c.id}>{`${c.banco} Â· ${c.nombre}`}</option>)}
         </select>
       </label>
       <label>Monto<input inputMode="numeric" value={monto} onChange={(e) => setMonto(e.target.value)} /></label>
       <label>Fecha<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
-      <label>Quién
+      <label>QuiÃ©n
         <select value={persona} onChange={(e) => setPersona(e.target.value)}>
           <option value={usuario.id}>{usuario.nombre}</option>
           {otro && <option value={otro.id}>{otro.nombre}</option>}

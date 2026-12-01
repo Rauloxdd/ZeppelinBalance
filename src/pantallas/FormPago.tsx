@@ -18,7 +18,7 @@ export default function FormPago({ onListo }: { onListo(): void }) {
 
   async function guardar() {
     const m = parseGs(monto);
-    if (m === null || m <= 0) { setError('Escribí un monto mayor a 0'); return; }
+    if (m === null || m <= 0) { setError('EscribÃ­ un monto mayor a 0'); return; }
     try {
       await crearPago({ fecha: new Date().toISOString().slice(0, 10), de, a, monto: m });
       await recargar();

@@ -10,7 +10,7 @@ vi.mock('./datos/supabase', () => ({
   },
 }));
 
-test('muestra el título', async () => {
+test('muestra el tÃ­tulo', async () => {
   render(<App />);
   expect(await screen.findByText('Ahorro y gastos')).toBeInTheDocument();
 });

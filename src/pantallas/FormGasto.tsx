@@ -31,7 +31,7 @@ export default function FormGasto() {
 
   async function guardar() {
     const m = parseGs(monto);
-    if (m === null || m <= 0 || !categoria) { setError('Escribí un monto mayor a 0 y elegí categoría'); return; }
+    if (m === null || m <= 0 || !categoria) { setError('EscribÃ­ un monto mayor a 0 y elegÃ­ categorÃ­a'); return; }
     try {
       await crearGasto({ fecha, monto: m, categoria_id: categoria.id, pago, pct_persona1: pct1, descripcion: descripcion.trim() || null });
       await recargar();
@@ -43,21 +43,21 @@ export default function FormGasto() {
     <section>
       <h1>Nuevo gasto</h1>
       <label>Monto<input inputMode="numeric" value={monto} onChange={(e) => setMonto(e.target.value)} /></label>
-      <label>Categoría
+      <label>CategorÃ­a
         <select value={categoriaId} onChange={(e) => { setCategoriaId(e.target.value); setPctTexto(null); }}>
           {activas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
       </label>
-      <p>{`Vos ${vos}% · ${nombreOtro} ${100 - vos}%`}</p>
+      <p>{`Vos ${vos}% Â· ${nombreOtro} ${100 - vos}%`}</p>
       <label>Tu %<input inputMode="numeric" value={pctTexto ?? String(vosCat)} onChange={(e) => setPctTexto(e.target.value)} /></label>
-      <label>Pagó
+      <label>PagÃ³
         <select value={pago} onChange={(e) => setPago(e.target.value)}>
           <option value={usuario.id}>{usuario.nombre}</option>
           {otro && <option value={otro.id}>{otro.nombre}</option>}
         </select>
       </label>
       <label>Fecha<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
-      <label>Descripción (opcional)<input value={descripcion} onChange={(e) => setDescripcion(e.target.value)} /></label>
+      <label>DescripciÃ³n (opcional)<input value={descripcion} onChange={(e) => setDescripcion(e.target.value)} /></label>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" onClick={guardar}>Guardar</button>
     </section>

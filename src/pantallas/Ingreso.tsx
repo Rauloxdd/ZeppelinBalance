@@ -19,7 +19,7 @@ export default function Ingreso() {
     e.preventDefault();
     setError(null);
     const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
-    if (error) setError('C骴igo incorrecto o vencido');
+    if (error) setError('C贸digo incorrecto o vencido');
   }
 
   return (
@@ -28,12 +28,12 @@ export default function Ingreso() {
       {!enviado ? (
         <form onSubmit={enviar}>
           <label>Mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-          <button type="submit">Enviar c骴igo</button>
+          <button type="submit">Enviar c贸digo</button>
         </form>
       ) : (
         <form onSubmit={entrar}>
-          <p>Te mandamos un c骴igo de 6 d韌itos a {email}</p>
-          <label>C骴igo<input inputMode="numeric" autoComplete="one-time-code" value={token} onChange={(e) => setToken(e.target.value)} required /></label>
+          <p>Te mandamos un c贸digo de 6 d铆gitos a {email}</p>
+          <label>C贸digo<input inputMode="numeric" autoComplete="one-time-code" value={token} onChange={(e) => setToken(e.target.value)} required /></label>
           <button type="submit">Entrar</button>
         </form>
       )}

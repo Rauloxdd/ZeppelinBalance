@@ -29,29 +29,29 @@ export default function Gastos() {
   const porCat = totalesPorCategoria(gastos, mes);
   const porPersona = totalesPorPersona(gastos, mes, p1.id, p2!.id);
   const saldo = saldoEntre(gastos, pagos, p1.id, p2!.id);
-  const nombreCat = (id: string) => categorias.find((c) => c.id === id)?.nombre ?? '—';
+  const nombreCat = (id: string) => categorias.find((c) => c.id === id)?.nombre ?? 'â€”';
   const nombreDe = (id: string) => (id === usuario.id ? 'Vos' : otro.nombre);
 
   return (
     <section>
       <h1>Gastos</h1>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <button type="button" className="secundario" aria-label="Mes anterior" onClick={() => setMes(sumarMes(mes, -1))}>‹</button>
+        <button type="button" className="secundario" aria-label="Mes anterior" onClick={() => setMes(sumarMes(mes, -1))}>â€¹</button>
         <strong style={{ flex: 1, textAlign: 'center' }}>{etiquetaMes(mes)}</strong>
-        <button type="button" className="secundario" aria-label="Mes siguiente" onClick={() => setMes(sumarMes(mes, 1))}>›</button>
+        <button type="button" className="secundario" aria-label="Mes siguiente" onClick={() => setMes(sumarMes(mes, 1))}>â€º</button>
       </div>
-      {saldo && <p>{saldo.deudor === usuario.id ? `Le debés ${formatGs(saldo.monto)} a ${otro.nombre}` : `${otro.nombre} te debe ${formatGs(saldo.monto)}`}</p>}
-      {!saldo && <p>Están al día</p>}
+      {saldo && <p>{saldo.deudor === usuario.id ? `Le debÃ©s ${formatGs(saldo.monto)} a ${otro.nombre}` : `${otro.nombre} te debe ${formatGs(saldo.monto)}`}</p>}
+      {!saldo && <p>EstÃ¡n al dÃ­a</p>}
       <button type="button" onClick={() => setPagando(true)}>Saldar</button>
       {pagando && <FormPago onListo={() => setPagando(false)} />}
       <p>{`Pagaste ${formatGs(porPersona.pagado[usuario.id] ?? 0)} / te corresponde ${formatGs(porPersona.corresponde[usuario.id] ?? 0)}`}</p>
-      <h2>Por categoría</h2>
+      <h2>Por categorÃ­a</h2>
       {[...porCat.entries()].map(([id, total]) => <p key={id}>{`${nombreCat(id)} ${formatGs(total)}`}</p>)}
       <h2>Gastos</h2>
       {delMes.length === 0 && <p className="chico">Sin gastos este mes</p>}
       {delMes.map((g) => (
         <div className="tarjeta" key={g.id}>
-          {g.fecha} · {nombreCat(g.categoria_id)} · {formatGs(g.monto)} · pagó {nombreDe(g.pago)}
+          {g.fecha} Â· {nombreCat(g.categoria_id)} Â· {formatGs(g.monto)} Â· pagÃ³ {nombreDe(g.pago)}
           {g.descripcion && <div className="chico">{g.descripcion}</div>}
           {g.creado_por === usuario.id && (
             <button type="button" className="secundario" onClick={async () => { await borrarGasto(g.id); await recargar(); }}>Borrar</button>
@@ -60,7 +60,7 @@ export default function Gastos() {
       ))}
       <h2>Pagos de saldo</h2>
       {pagos.filter((p) => p.fecha.startsWith(mes)).map((p) => (
-        <p key={p.id}>{p.fecha} · {nombreDe(p.de)} ? {nombreDe(p.a)} · {formatGs(p.monto)}</p>
+        <p key={p.id}>{p.fecha} Â· {nombreDe(p.de)} â†’ {nombreDe(p.a)} Â· {formatGs(p.monto)}</p>
       ))}
     </section>
   );

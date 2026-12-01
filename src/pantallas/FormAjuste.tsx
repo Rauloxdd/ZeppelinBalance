@@ -9,7 +9,7 @@ export default function FormAjuste({ cuenta, saldoApp, persona, onListo }: { cue
 
   async function guardar() {
     const real = parseGs(texto);
-    if (real === null) { setError('Escribí un monto válido'); return; }
+    if (real === null) { setError('EscribÃ­ un monto vÃ¡lido'); return; }
     const diferencia = real - saldoApp;
     if (diferencia !== 0) {
       try {
@@ -21,7 +21,7 @@ export default function FormAjuste({ cuenta, saldoApp, persona, onListo }: { cue
 
   return (
     <div className="tarjeta">
-      <p>{cuenta.nombre} · en la app: {formatGs(saldoApp)}</p>
+      <p>{cuenta.nombre} Â· en la app: {formatGs(saldoApp)}</p>
       <label>Saldo real<input inputMode="numeric" value={texto} onChange={(e) => setTexto(e.target.value)} /></label>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" onClick={guardar}>Guardar</button>

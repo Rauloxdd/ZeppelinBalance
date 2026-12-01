@@ -17,6 +17,6 @@ test('crearMovimiento inserta en movimiento sin creado_por', async () => {
 test('error de Supabase se propaga como Error', async () => {
   from.mockReturnValue({ insert: vi.fn().mockResolvedValue({ error: { message: 'rechazado por la base' } }) });
   await expect(crearMovimiento(m)).rejects.toThrow('rechazado por la base');
-  from.mockReturnValue({ select: vi.fn().mockResolvedValue({ data: null, error: { message: 'sin sesión' } }) });
-  await expect(listarCuentas()).rejects.toThrow('sin sesión');
+  from.mockReturnValue({ select: vi.fn().mockResolvedValue({ data: null, error: { message: 'sin sesiÃ³n' } }) });
+  await expect(listarCuentas()).rejects.toThrow('sin sesiÃ³n');
 });

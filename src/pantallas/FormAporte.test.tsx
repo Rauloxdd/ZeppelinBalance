@@ -21,35 +21,35 @@ test('retiro mayor al saldo del objetivo se rechaza', async () => {
   expect(crearMovimiento).not.toHaveBeenCalled();
 });
 
-test('asignar más de lo sin asignar se rechaza', async () => {
+test('asignar mÃ¡s de lo sin asignar se rechaza', async () => {
   abrir();
   await userEvent.selectOptions(screen.getByLabelText('Tipo'), 'asignacion');
   await userEvent.type(screen.getByLabelText('Monto'), '10001');
   await enviar();
-  expect(screen.getByText('Esa cuenta tiene ? 10.000 sin asignar')).toBeInTheDocument();
+  expect(screen.getByText('Esa cuenta tiene â‚² 10.000 sin asignar')).toBeInTheDocument();
   expect(crearMovimiento).not.toHaveBeenCalled();
 });
 
-test.each(['', '0', '-5', 'abc'])('monto inválido "%s" no envía', async (txt) => {
+test.each(['', '0', '-5', 'abc'])('monto invÃ¡lido "%s" no envÃ­a', async (txt) => {
   abrir();
   if (txt) await userEvent.type(screen.getByLabelText('Monto'), txt);
   await enviar();
   expect(crearMovimiento).not.toHaveBeenCalled();
 });
 
-test('aporte válido con montos con puntos', async () => {
+test('aporte vÃ¡lido con montos con puntos', async () => {
   abrir();
   await userEvent.type(screen.getByLabelText('Monto'), '1.250.000');
   await enviar();
   expect(crearMovimiento).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'aporte', monto: 1250000, objetivo_id: 'o1', persona: 'u1', cuenta_id: 'c1' }));
 });
 
-test('cuentas ofrecidas: conjunto solo visibles; personal solo mías', () => {
+test('cuentas ofrecidas: conjunto solo visibles; personal solo mÃ­as', () => {
   const { unmount } = abrir('o1');
-  expect(screen.queryByRole('option', { name: /Visión/ })).toBeNull();
+  expect(screen.queryByRole('option', { name: /VisiÃ³n/ })).toBeNull();
   expect(screen.getByRole('option', { name: /Ueno/ })).toBeInTheDocument();
   unmount();
   abrir('o2');
-  expect(screen.getByRole('option', { name: /Visión/ })).toBeInTheDocument();
+  expect(screen.getByRole('option', { name: /VisiÃ³n/ })).toBeInTheDocument();
   expect(screen.queryByRole('option', { name: /Ueno/ })).toBeNull();
 });

@@ -4,7 +4,7 @@ function agrupar(n: number): string {
 
 export function formatGs(monto: number): string {
   const m = Math.round(monto);
-  return `${m < 0 ? '-' : ''}? ${agrupar(Math.abs(m))}`;
+  return `${m < 0 ? '-' : ''}₲ ${agrupar(Math.abs(m))}`;
 }
 
 export function parseGs(texto: string): number | null {

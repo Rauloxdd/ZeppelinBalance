@@ -10,7 +10,7 @@ const mv = (tipo: Movimiento['tipo'], monto: number, objetivo_id: string | null)
 vi.mock('../datos/useDatos', () => ({
   useDatos: () => ({
     cuentas: [
-      { id: 'c1', dueno: 'u1', nombre: 'Caja de ahorro', banco: 'Ita�', privada: true },
+      { id: 'c1', dueno: 'u1', nombre: 'Caja de ahorro', banco: 'Itaú', privada: true },
       { id: 'c2', dueno: 'u2', nombre: 'Principal', banco: 'Ueno', privada: false },
     ],
     movimientos: [mv('aporte', 300000, 'o1'), mv('retiro', 50000, 'o1'), mv('ajuste', 20000, null)],
@@ -27,8 +27,8 @@ test('lista agrupada con saldo, sin asignar y privada', () => {
   render(<Cuentas />);
   expect(screen.getByText('Mis cuentas')).toBeInTheDocument();
   expect(screen.getByText('Cuentas de Ana')).toBeInTheDocument();
-  expect(screen.getByText('? 270.000')).toBeInTheDocument();
-  expect(screen.getByText('Sin asignar ? 20.000')).toBeInTheDocument();
+  expect(screen.getByText('₲ 270.000')).toBeInTheDocument();
+  expect(screen.getByText('Sin asignar ₲ 20.000')).toBeInTheDocument();
   expect(screen.getByText('Privada')).toBeInTheDocument();
   expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(1);
   expect(screen.getAllByRole('button', { name: 'Ajustar saldo' })).toHaveLength(1);

@@ -31,7 +31,7 @@ export default function Objetivos() {
       {nuevo && <FormObjetivo dueno={usuario.id} onListo={() => { setNuevo(false); void recargar(); }} />}
       <h2>Conjuntos</h2>
       {activos.filter((o) => o.tipo === 'conjunto').map(fila)}
-      <h2>Míos</h2>
+      <h2>MÃ­os</h2>
       {activos.filter((o) => o.tipo === 'personal' && o.dueno === usuario.id).map(fila)}
       <button type="button" onClick={() => setNuevo(true)}>Nuevo objetivo</button>
     </section>

@@ -17,7 +17,7 @@ function app() {
   );
 }
 
-test('barra con las cuatro secciones y navegación', async () => {
+test('barra con las cuatro secciones y navegaciÃ³n', async () => {
   app();
   for (const t of ['Inicio', 'Objetivos', 'Gastos', 'Cuentas']) expect(screen.getByRole('link', { name: t })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('link', { name: 'Gastos' }));

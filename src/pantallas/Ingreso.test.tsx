@@ -7,15 +7,15 @@ vi.mock('../datos/supabase', () => ({ supabase: { auth: { signInWithOtp, verifyO
 
 beforeEach(() => { signInWithOtp.mockReset(); verifyOtp.mockReset(); });
 
-test('pide c骴igo y entra', async () => {
+test('pide c贸digo y entra', async () => {
   signInWithOtp.mockResolvedValue({ error: null });
   verifyOtp.mockResolvedValue({ error: null });
   const u = userEvent.setup();
   render(<Ingreso />);
   await u.type(screen.getByLabelText('Mail'), 'a@b.com');
-  await u.click(screen.getByRole('button', { name: 'Enviar c骴igo' }));
+  await u.click(screen.getByRole('button', { name: 'Enviar c贸digo' }));
   expect(signInWithOtp).toHaveBeenCalledWith({ email: 'a@b.com', options: { shouldCreateUser: false } });
-  await u.type(await screen.findByLabelText('C骴igo'), '123456');
+  await u.type(await screen.findByLabelText('C贸digo'), '123456');
   await u.click(screen.getByRole('button', { name: 'Entrar' }));
   expect(verifyOtp).toHaveBeenCalledWith({ email: 'a@b.com', token: '123456', type: 'email' });
 });
@@ -25,6 +25,6 @@ test('mail sin acceso', async () => {
   const u = userEvent.setup();
   render(<Ingreso />);
   await u.type(screen.getByLabelText('Mail'), 'z@z.com');
-  await u.click(screen.getByRole('button', { name: 'Enviar c骴igo' }));
+  await u.click(screen.getByRole('button', { name: 'Enviar c贸digo' }));
   await waitFor(() => expect(screen.getByText('Ese mail no tiene acceso')).toBeInTheDocument());
 });

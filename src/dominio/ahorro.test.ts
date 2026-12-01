@@ -18,7 +18,7 @@ test('saldos', () => {
   expect(saldoCuenta(movs, 'C1')).toBe(270000);
   expect(saldoObjetivo(movs, 'O1')).toBe(460000);
 });
-test('distribución', () => {
+test('distribuciÃ³n', () => {
   expect(distribucionObjetivo(movs, 'O1')).toEqual([{ cuentaId: 'C1', monto: 260000 }, { cuentaId: 'C2', monto: 200000 }]);
 });
 test('sin asignar y puedeAsignar', () => {
@@ -40,7 +40,7 @@ test('estimarFecha', () => {
   expect(estimarFecha(O1, [], new Date(2026, 11, 1))).toBeNull();
   expect(estimarFecha(O1, movs, new Date(2027, 11, 1))).toBeNull();
 });
-test('estimarFecha si ya llegó devuelve hoy', () => {
+test('estimarFecha si ya llegÃ³ devuelve hoy', () => {
   const hoy = new Date(2026, 11, 1);
   const lleno = [mov('aporte', 1000000, 'O1', 'C1')];
   expect(estimarFecha(O1, lleno, hoy)).toEqual(hoy);

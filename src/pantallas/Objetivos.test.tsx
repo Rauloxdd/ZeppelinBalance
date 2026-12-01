@@ -12,10 +12,10 @@ vi.mock('../sesion/SesionProvider', async () => { const f = await import('./fixt
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 1)); });
 afterEach(() => vi.useRealTimers());
 
-test('lista separa conjuntos y míos con avance', () => {
+test('lista separa conjuntos y mÃ­os con avance', () => {
   render(<MemoryRouter><Objetivos /></MemoryRouter>);
   expect(screen.getByText('Conjuntos')).toBeInTheDocument();
-  expect(screen.getByText('Míos')).toBeInTheDocument();
+  expect(screen.getByText('MÃ­os')).toBeInTheDocument();
   expect(screen.getByText('Mudanza')).toBeInTheDocument();
   expect(screen.getByText('Notebook')).toBeInTheDocument();
   expect(screen.getByText('46%')).toBeInTheDocument();
@@ -29,13 +29,13 @@ function detalle() {
   );
 }
 
-test('detalle: falta, estimación, dónde está la plata e historial', () => {
+test('detalle: falta, estimaciÃ³n, dÃ³nde estÃ¡ la plata e historial', () => {
   detalle();
-  expect(screen.getByText('Faltan ? 540.000')).toBeInTheDocument();
+  expect(screen.getByText('Faltan â‚² 540.000')).toBeInTheDocument();
   expect(screen.getByText(/A este ritmo llegan en abril de 2027/)).toBeInTheDocument();
-  expect(screen.getByText(/Itaú · Caja · Raulo/)).toBeInTheDocument();
-  expect(screen.getByText(/Ueno · Principal · Ana/)).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: 'Borrar' })).toHaveLength(3); // solo lo que cargué yo
+  expect(screen.getByText(/ItaÃº Â· Caja Â· Raulo/)).toBeInTheDocument();
+  expect(screen.getByText(/Ueno Â· Principal Â· Ana/)).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: 'Borrar' })).toHaveLength(3); // solo lo que carguÃ© yo
 });
 
 test('borrar llama al repo', async () => {

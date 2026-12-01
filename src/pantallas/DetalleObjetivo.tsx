@@ -14,27 +14,27 @@ export default function DetalleObjetivo() {
 
   const a = avance(o, movimientos);
   const fin = estimarFecha(o, movimientos, new Date());
-  const nombreDe = (uid: string) => (uid === usuario.id ? usuario.nombre : otro?.nombre ?? 'ó');
+  const nombreDe = (uid: string) => (uid === usuario.id ? usuario.nombre : otro?.nombre ?? '‚Äî');
   const historial = movimientos.filter((m) => m.objetivo_id === o.id).sort((x, y) => y.fecha.localeCompare(x.fecha));
-  const etiqueta = { aporte: 'Aporte', retiro: 'Retiro', asignacion: 'AsignaciÛn', ajuste: 'Ajuste' } as const;
+  const etiqueta = { aporte: 'Aporte', retiro: 'Retiro', asignacion: 'Asignaci√≥n', ajuste: 'Ajuste' } as const;
 
   return (
     <section>
-      <Link to="/objetivos">? Objetivos</Link>
+      <Link to="/objetivos">‚Üê Objetivos</Link>
       <h1>{o.nombre}</h1>
       <div className="barra-avance"><div style={{ width: `${a.pct}%` }} /></div>
-      <p>{formatGs(a.ahorrado)} de {formatGs(o.monto_meta)} ∑ {a.pct}%</p>
+      <p>{formatGs(a.ahorrado)} de {formatGs(o.monto_meta)} ¬∑ {a.pct}%</p>
       <p>{`Faltan ${formatGs(a.falta)}`}</p>
       {o.fecha_meta && <p className="chico">Fecha meta: {o.fecha_meta}</p>}
       <p>{fin ? `A este ritmo llegan en ${fin.toLocaleDateString('es', { month: 'long', year: 'numeric' })}` : 'Sin aportes recientes'}</p>
       <Link to={`/nuevo/aporte?objetivo=${o.id}`}>Aportar / retirar</Link>
-      <h2>DÛnde est· la plata</h2>
+      <h2>D√≥nde est√° la plata</h2>
       <ul>
         {distribucionObjetivo(movimientos, o.id).map((d) => {
           const c = cuentas.find((x) => x.id === d.cuentaId);
           return (
             <li key={d.cuentaId}>
-              <span>{c ? `${c.banco} ∑ ${c.nombre} ∑ ${nombreDe(c.dueno)}` : 'Cuenta'}</span> {formatGs(d.monto)}
+              <span>{c ? `${c.banco} ¬∑ ${c.nombre} ¬∑ ${nombreDe(c.dueno)}` : 'Cuenta'}</span> {formatGs(d.monto)}
             </li>
           );
         })}
@@ -43,7 +43,7 @@ export default function DetalleObjetivo() {
       <ul>
         {historial.map((m) => (
           <li key={m.id}>
-            {m.fecha} ∑ {etiqueta[m.tipo]} {formatGs(m.monto)} ∑ {nombreDe(m.persona)}
+            {m.fecha} ¬∑ {etiqueta[m.tipo]} {formatGs(m.monto)} ¬∑ {nombreDe(m.persona)}
             {m.creado_por === usuario.id && (
               <button type="button" className="secundario" onClick={async () => { await borrarMovimiento(m.id); await recargar(); }}>Borrar</button>
             )}

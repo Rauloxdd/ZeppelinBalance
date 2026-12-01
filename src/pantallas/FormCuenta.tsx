@@ -9,7 +9,7 @@ export default function FormCuenta({ cuenta, dueno, onListo }: { cuenta?: Cuenta
   const [error, setError] = useState<string | null>(null);
 
   async function guardar() {
-    if (!nombre.trim() || !banco.trim()) { setError('Complet· nombre y banco'); return; }
+    if (!nombre.trim() || !banco.trim()) { setError('Complet√° nombre y banco'); return; }
     try {
       await guardarCuenta({ id: cuenta?.id, dueno, nombre: nombre.trim(), banco: banco.trim(), privada });
       onListo();

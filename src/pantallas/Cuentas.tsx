@@ -25,7 +25,7 @@ export default function Cuentas() {
     return (
       <div className="tarjeta" key={c.id}>
         <strong>{c.nombre}</strong> <span className="chico">{c.banco}</span>
-        {c.privada && <span className="chico"> · <em>Privada</em></span>}
+        {c.privada && <span className="chico"> Â· <em>Privada</em></span>}
         <div><span>{formatGs(saldoCuenta(movimientos, c.id))}</span></div>
         {sa !== 0 && <div className="chico">Sin asignar {formatGs(sa)}</div>}
         {mia && (

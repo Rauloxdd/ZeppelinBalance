@@ -11,7 +11,7 @@ export default function FormObjetivo({ dueno, onListo }: { dueno: string; onList
 
   async function guardar() {
     const monto = parseGs(meta);
-    if (!nombre.trim() || monto === null || monto <= 0) { setError('Completá el nombre y una meta mayor a 0'); return; }
+    if (!nombre.trim() || monto === null || monto <= 0) { setError('CompletÃ¡ el nombre y una meta mayor a 0'); return; }
     try {
       await guardarObjetivo({ tipo, dueno: tipo === 'personal' ? dueno : null, nombre: nombre.trim(), monto_meta: monto, fecha_meta: fecha || null, archivado: false });
       onListo();
