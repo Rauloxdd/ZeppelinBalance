@@ -88,6 +88,7 @@ export default function Perfil() {
         <button type="button" onClick={cambiarClave}>Cambiar contraseña</button>
       </div>
 
+      <Link to="/ayuda" className="enlace-tarjeta">Cómo se usa la app</Link>
       <Link to="/casa" className="enlace-tarjeta">🏠 Casa: personas y porcentajes de reparto</Link>
       <button type="button" className="secundario" onClick={() => void salir()}>Salir</button>
     </section>

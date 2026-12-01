@@ -36,6 +36,7 @@ export default function Gastos() {
   return (
     <section>
       <h1>Gastos</h1>
+      <p className="ayuda">Los gastos de la casa, mes por mes. Cada gasto se reparte según el porcentaje de su categoría y la app calcula quién le debe a quién.</p>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button type="button" className="secundario" aria-label="Mes anterior" onClick={() => setMes(sumarMes(mes, -1))}>‹</button>
         <strong style={{ flex: 1, textAlign: 'center' }}>{etiquetaMes(mes)}</strong>

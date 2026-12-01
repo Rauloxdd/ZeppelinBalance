@@ -31,6 +31,7 @@ export default function Objetivos() {
   return (
     <section>
       <h1>Objetivos</h1>
+      <p className="ayuda">Lo que están juntando. Las "conjuntas" las ven y las alimentan los dos; las "mías" son privadas y solo las ves vos.</p>
       {nuevo && <FormObjetivo dueno={usuario.id} onListo={() => { setNuevo(false); void recargar(); }} />}
       <h2>Conjuntos</h2>
       {activos.filter((o) => o.tipo === 'conjunto').map(fila)}

@@ -41,6 +41,7 @@ export default function Cuentas() {
   return (
     <section>
       <h1>Cuentas</h1>
+      <p className="ayuda">Dónde está la plata: bancos, billeteras y efectivo. Si marcás una cuenta como privada, la otra persona no la ve.</p>
       {modo?.tipo === 'ajuste' && <FormAjuste cuenta={modo.cuenta} saldoApp={saldoCuenta(movimientos, modo.cuenta.id)} persona={usuario.id} onListo={cerrar} />}
       {modo?.tipo === 'editar' && <FormCuenta cuenta={modo.cuenta} dueno={usuario.id} onListo={cerrar} />}
       {modo?.tipo === 'nueva' && <FormCuenta dueno={usuario.id} onListo={cerrar} />}
