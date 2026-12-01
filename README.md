@@ -1,4 +1,4 @@
-# Ahorro y gastos
+# ZeppelinBalance
 
 PWA para dos personas: objetivos de ahorro (conjuntos y personales privados), dónde está la plata y reparto de gastos de la casa. Montos en guaraníes.
 

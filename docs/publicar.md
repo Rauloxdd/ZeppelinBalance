@@ -16,7 +16,7 @@ Todo esto se hace una sola vez. Necesitás una cuenta de GitHub (ya tenés), una
 4. **Authentication → Sign In / Providers → Email**: dejá activado el mail, y en **Authentication → Sign In / Providers** desactivá **Allow new users to sign up** (registro cerrado).
 5. **Authentication → Emails → Magic Link** (es la plantilla del código): cambiá el cuerpo por algo como
    ```html
-   <p>Tu código para entrar a Ahorro y gastos es: <b>{{ .Token }}</b></p>
+   <p>Tu código para entrar a ZeppelinBalance es: <b>{{ .Token }}</b></p>
    ```
    y el asunto por "Tu código de ingreso". Verificá que el largo del código (OTP length) sea **6**.
 6. **Authentication → Users → Add user → Create new user**: creá **primero tu usuario** (tu mail, marcá "Auto Confirm User") y **después** el de tu amiga. El primero queda como persona 1 y la segunda como persona 2 (el orden importa para los porcentajes de reparto). Un tercero va a ser rechazado.

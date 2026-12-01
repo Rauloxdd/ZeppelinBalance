@@ -27,7 +27,7 @@ export default function Inicio() {
   return (
     <section>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>Ahorro y gastos</h1>
+        <h1 style={{ display: 'flex', alignItems: 'center', gap: 8 }}><img src="/icons/icon-192.png" alt="" width={36} height={36} />ZeppelinBalance</h1>
         <Link to="/ajustes" aria-label="Ajustes">⚙</Link>
       </div>
       {visibles.map((o) => {

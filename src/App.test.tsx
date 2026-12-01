@@ -12,5 +12,5 @@ vi.mock('./datos/supabase', () => ({
 
 test('muestra el título', async () => {
   render(<App />);
-  expect(await screen.findByText('Ahorro y gastos')).toBeInTheDocument();
+  expect(await screen.findByText('ZeppelinBalance')).toBeInTheDocument();
 });

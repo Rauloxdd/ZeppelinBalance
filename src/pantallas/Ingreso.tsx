@@ -24,7 +24,7 @@ export default function Ingreso() {
 
   return (
     <main className="ingreso">
-      <h1>Ahorro y gastos</h1>
+      <img src="/logo.png" alt="Zeppelin Systems" style={{ width: '70%', display: 'block', margin: '24px auto 0' }} />`n      <h1 style={{ textAlign: 'center' }}>ZeppelinBalance</h1>
       {!enviado ? (
         <form onSubmit={enviar}>
           <label>Mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>

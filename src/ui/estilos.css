@@ -1,4 +1,4 @@
-:root { --verde: #0f766e; --gris: #f3f4f6; --borde: #e5e7eb; font-family: system-ui, -apple-system, sans-serif; }
+:root { --verde: #1f2937; --gris: #f3f4f6; --borde: #e5e7eb; font-family: system-ui, -apple-system, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #fff; color: #111827; }
 .app { min-height: 100dvh; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }

@@ -9,13 +9,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Ahorro y gastos',
-        short_name: 'Ahorro',
+        name: 'ZeppelinBalance',
+        short_name: 'Zeppelin',
         lang: 'es',
         display: 'standalone',
         start_url: '/',
         background_color: '#ffffff',
-        theme_color: '#0f766e',
+        theme_color: '#1f2937',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
