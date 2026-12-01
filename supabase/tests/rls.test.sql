@@ -1,5 +1,5 @@
 begin;
-select plan(24);
+select plan(30);
 
 -- usuarios: A (persona 1) y B (persona 2)
 insert into auth.users (id, email) values
@@ -43,6 +43,17 @@ select throws_ok(
   $$insert into public.movimiento (tipo, monto, persona, objetivo_id, cuenta_id) values ('aporte', 0, 'aaaaaaaa-0000-0000-0000-000000000001', 'b1111111-0000-0000-0000-000000000001', 'a1111111-0000-0000-0000-000000000002')$$,
   null, null, 'un aporte requiere monto positivo');
 
+-- finanzas personales: solo las ve su dueño
+select lives_ok(
+  $$insert into public.sueldo (monto, cuenta_id, dia_cobro) values (5000000, 'a1111111-0000-0000-0000-000000000002', 28)$$,
+  'A puede cargar su sueldo en una cuenta suya');
+select lives_ok(
+  $$insert into public.descuento_fijo (nombre, tipo, valor) values ('IPS', 'porcentaje', 9), ('Seguro', 'monto', 150000)$$,
+  'A puede cargar descuentos fijos');
+select throws_ok(
+  $$insert into public.descuento_fijo (nombre, tipo, valor) values ('Mal', 'porcentaje', 150)$$,
+  '23514', null, 'un porcentaje no puede pasar de 100');
+select is((select count(*)::int from public.sueldo), 1, 'A ve su sueldo');
 -- B mira
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
 
@@ -59,6 +70,8 @@ select throws_ok(
 select throws_ok(
   $$insert into public.movimiento (tipo, monto, persona, objetivo_id, cuenta_id) values ('retiro', 100001, 'bbbbbbbb-0000-0000-0000-000000000002', 'b1111111-0000-0000-0000-000000000001', 'a1111111-0000-0000-0000-000000000002')$$,
   null, null, 'no se puede retirar de una cuenta más de lo que el objetivo tiene en ella');
+select is((select count(*)::int from public.sueldo), 0, 'B no ve el sueldo de A');
+select is((select count(*)::int from public.descuento_fijo), 0, 'B no ve los descuentos de A');
 -- B intenta borrar el gasto de A y editar su objetivo personal (no debe afectar nada)
 delete from public.gasto where id = 'd1111111-0000-0000-0000-000000000001';
 update public.objetivo set nombre = 'hackeado' where id = 'b1111111-0000-0000-0000-000000000002';

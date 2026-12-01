@@ -7,3 +7,5 @@ export interface Movimiento { id: Id; fecha: string; tipo: TipoMovimiento; monto
 export interface Categoria { id: Id; nombre: string; pct_persona1: number; archivada: boolean }
 export interface Gasto { id: Id; fecha: string; monto: number; categoria_id: Id; pago: Id; pct_persona1: number; descripcion: string | null; creado_por: Id }
 export interface PagoSaldo { id: Id; fecha: string; de: Id; a: Id; monto: number; creado_por: Id }
+export interface Sueldo { persona: Id; monto: number; cuenta_id: Id | null; dia_cobro: number | null }
+export interface DescuentoFijo { id: Id; persona: Id; nombre: string; tipo: 'monto' | 'porcentaje'; valor: number }

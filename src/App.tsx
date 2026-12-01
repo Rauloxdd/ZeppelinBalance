@@ -9,6 +9,7 @@ import Cuentas from './pantallas/Cuentas';
 import Casa from './pantallas/Casa';
 import Perfil from './pantallas/Perfil';
 import Ayuda from './pantallas/Ayuda';
+import MiPlata from './pantallas/MiPlata';
 import FormAporte from './pantallas/FormAporte';
 import FormGasto from './pantallas/FormGasto';
 import Layout from './ui/Layout';
@@ -38,6 +39,7 @@ function Contenido() {
           <Route path="/casa" element={<Casa />} />
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/ayuda" element={<Ayuda />} />
+          <Route path="/mi-plata" element={<MiPlata />} />
           <Route path="/nuevo/aporte" element={<FormAporte />} />
           <Route path="/nuevo/gasto" element={<FormGasto />} />
         </Route>

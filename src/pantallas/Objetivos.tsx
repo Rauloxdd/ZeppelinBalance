@@ -7,6 +7,7 @@ import { formatGs } from '../dominio/dinero';
 import type { Objetivo } from '../dominio/tipos';
 import { Anillo } from '../ui/graficos';
 import { usarTema } from '../tema/tema';
+import NosotrosTabs from '../ui/NosotrosTabs';
 import FormObjetivo from './FormObjetivo';
 
 export default function Objetivos() {
@@ -15,13 +16,13 @@ export default function Objetivos() {
   const { t } = usarTema();
   const [nuevo, setNuevo] = useState(false);
   if (!usuario) return null;
-  const activos = objetivos.filter((o) => !o.archivado);
+  const conjuntas = objetivos.filter((o) => !o.archivado && o.tipo === 'conjunto');
 
   const fila = (o: Objetivo) => {
     const a = avance(o, movimientos);
     return (
       <Link to={`/objetivos/${o.id}`} className="tarjeta fila-obj" key={o.id}>
-        <Anillo pct={a.pct} color={o.tipo === 'conjunto' ? 'var(--accent)' : 'var(--c2)'} />
+        <Anillo pct={a.pct} color="var(--accent)" />
         <div className="texto">
           <strong>{o.nombre}</strong>
           <span className="chico">faltan {formatGs(a.falta)} · meta {formatGs(o.monto_meta)}</span>
@@ -32,14 +33,14 @@ export default function Objetivos() {
 
   return (
     <section>
-      <h1>Objetivos</h1>
+      <NosotrosTabs />
+      <h1>Metas de los dos</h1>
       <p className="ayuda">{t.intros.objetivos}</p>
-      {nuevo && <FormObjetivo dueno={usuario.id} onListo={() => { setNuevo(false); void recargar(); }} />}
-      <h2>Conjuntos</h2>
-      {activos.filter((o) => o.tipo === 'conjunto').map(fila)}
-      <h2>Míos</h2>
-      {activos.filter((o) => o.tipo === 'personal' && o.dueno === usuario.id).map(fila)}
-      <button type="button" onClick={() => setNuevo(true)}>Nuevo objetivo</button>
+      <Link to="/mi-plata" className="enlace-ayuda">Mi plata</Link>
+      {nuevo && <FormObjetivo dueno={usuario.id} tipoInicial="conjunto" fijarTipo onListo={() => { setNuevo(false); void recargar(); }} />}
+      {conjuntas.length === 0 && <p className="chico">Todavía no hay metas de los dos. Creen la primera: la mudanza, un viaje, lo que quieran juntar.</p>}
+      {conjuntas.map(fila)}
+      <button type="button" onClick={() => setNuevo(true)}>Nueva meta de los dos</button>
     </section>
   );
 }

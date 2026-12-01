@@ -12,13 +12,14 @@ vi.mock('../sesion/SesionProvider', async () => { const f = await import('./fixt
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 1)); });
 afterEach(() => vi.useRealTimers());
 
-test('lista separa conjuntos y míos con avance', () => {
+test('lista solo las metas de los dos, con avance, y manda lo personal a Mi plata', () => {
   render(<MemoryRouter><Objetivos /></MemoryRouter>);
-  expect(screen.getByText('Conjuntos')).toBeInTheDocument();
-  expect(screen.getByText('Míos')).toBeInTheDocument();
   expect(screen.getByText('Mudanza')).toBeInTheDocument();
-  expect(screen.getByText('Notebook')).toBeInTheDocument();
+  expect(screen.queryByText('Notebook')).toBeNull();
+  expect(screen.queryByText('Míos')).toBeNull();
   expect(screen.getByText('46%')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Gastos de la casa' })).toHaveAttribute('href', '/gastos');
+  expect(screen.getByRole('link', { name: 'Mi plata' })).toHaveAttribute('href', '/mi-plata');
 });
 
 function detalle() {

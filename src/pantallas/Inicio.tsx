@@ -2,10 +2,11 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useDatos } from '../datos/useDatos';
 import { useSesion } from '../sesion/SesionProvider';
-import { avance } from '../dominio/ahorro';
+import { avance, saldoCuenta } from '../dominio/ahorro';
 import { formatGs } from '../dominio/dinero';
 import { saldoEntre, totalesPorCategoria } from '../dominio/gastos';
 import { planCuotas } from '../dominio/plan';
+import { resumenPersonal } from '../dominio/personal';
 import { actividad, ahorroPorMes, racha, totalAhorrado, type ClaseActividad } from '../dominio/resumen';
 import Avatar from '../ui/Avatar';
 import { Anillo, Barras, Dona, PALETA } from '../ui/graficos';
@@ -19,7 +20,6 @@ const TEXTOS: Record<ClaseActividad, string> = { aporte: 'Aporte', retiro: 'Reti
 const mesLargo = (d: Date) => d.toLocaleDateString('es', { month: 'long' });
 const fechaCorta = (f: string) => new Date(Number(f.slice(0, 4)), Number(f.slice(5, 7)) - 1, Number(f.slice(8, 10))).toLocaleDateString('es', { day: 'numeric', month: 'short' }).replace('.', '');
 const claveMes = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-const RUTAS_PASOS = ['/cuentas', '/objetivos', '/nuevo/aporte', '/nuevo/gasto'];
 
 function Seccion({ titulo, ayuda, children }: { titulo: string; ayuda: string; children: ReactNode }) {
   return (
@@ -32,31 +32,21 @@ function Seccion({ titulo, ayuda, children }: { titulo: string; ayuda: string; c
 }
 
 export default function Inicio() {
-  const { cuentas, objetivos, movimientos, gastos, pagos, categorias, recargar } = useDatos();
+  const { cuentas, objetivos, movimientos, gastos, pagos, categorias, sueldo, descuentos, recargar } = useDatos();
   const { usuario, otro } = useSesion();
   const [saldando, setSaldando] = useState(false);
   const { tema, t } = usarTema();
   if (!usuario) return null;
 
   const hoy = new Date();
-  const visibles = objetivos
-    .filter((o) => !o.archivado && (o.tipo === 'conjunto' || o.dueno === usuario.id))
-    .sort((a, b) => Number(b.tipo === 'conjunto') - Number(a.tipo === 'conjunto'));
-  const ids = visibles.map((o) => o.id);
-  const total = totalAhorrado(visibles, movimientos);
-  const meta = visibles.reduce((a, o) => a + o.monto_meta, 0);
+  const conjuntas = objetivos.filter((o) => !o.archivado && o.tipo === 'conjunto');
+  const personales = objetivos.filter((o) => !o.archivado && o.tipo === 'personal' && o.dueno === usuario.id);
+  const ids = conjuntas.map((o) => o.id);
+  const total = totalAhorrado(conjuntas, movimientos);
+  const meta = conjuntas.reduce((a, o) => a + o.monto_meta, 0);
   const pctTotal = meta > 0 ? Math.min(100, Math.floor((total * 100) / meta)) : 0;
   const meses = racha(movimientos, ids, hoy);
-  const cuotaDe = (o: (typeof visibles)[number]) => { const p = planCuotas(o, movimientos, hoy); return p && !p.vencido ? p.cuota : 0; };
-
-  const hecho = [
-    cuentas.some((c) => c.dueno === usuario.id),
-    objetivos.length > 0,
-    movimientos.some((m) => m.tipo === 'aporte'),
-    gastos.length > 0,
-  ];
-  const faltan = hecho.filter((h) => !h).length;
-  const proximo = hecho.indexOf(false);
+  const cuotaDe = (o: (typeof conjuntas)[number]) => { const p = planCuotas(o, movimientos, hoy); return p && !p.vencido ? p.cuota : 0; };
 
   let saldoTexto = t.alDia;
   if (otro) {
@@ -75,6 +65,9 @@ export default function Inicio() {
   const nombreDe = (id: string) => (id === usuario.id ? 'Vos' : otro?.nombre ?? '—');
   const recientes = actividad(movimientos.filter((m) => m.objetivo_id === null || ids.includes(m.objetivo_id)), gastos, pagos, 6);
 
+  const personal = resumenPersonal({ sueldo, descuentos, movimientos, gastos, pagos, yo: usuario.id, hoy });
+  const saldoMisCuentas = cuentas.filter((c) => c.dueno === usuario.id).reduce((a, c) => a + saldoCuenta(movimientos, c.id), 0);
+
   return (
     <div>
       <div className="saludo">
@@ -87,101 +80,118 @@ export default function Inicio() {
       </div>
       <Link to="/ayuda" className="enlace-ayuda">{t.comoSeUsa}</Link>
 
-      {faltan > 0 && (
-        <section className="tarjeta pasos" aria-labelledby="pasos-titulo">
-          <h2 id="pasos-titulo">{t.pasosTitulo}</h2>
-          <p className="chico">{`Paso ${proximo + 1} de 4. Hacelos en orden y la app queda lista.`}</p>
-          <ol>
-            {t.pasos.map((p, i) => (
-              <li key={p.titulo} className={hecho[i] ? 'hecho' : i === proximo ? 'actual' : ''}>
-                <span className="num">{hecho[i] ? '✓' : i + 1}</span>
-                <div>
-                  <strong>{p.titulo}</strong>
-                  <div className="chico">{p.detalle}</div>
-                  {!hecho[i] && i === proximo && <Link to={RUTAS_PASOS[i]} className="boton-link">{p.boton}</Link>}
-                  {!hecho[i] && i !== proximo && <Link to={RUTAS_PASOS[i]} className="enlace-chico">{p.boton}</Link>}
+      <section className="bloque nuestro" aria-labelledby="bloque-nuestro">
+        <h2 id="bloque-nuestro" className="bloque-titulo">{t.nuestro}</h2>
+        <p className="ayuda">{t.nuestroAyuda}</p>
+
+        <div className="hero">
+          <Decoracion tema={tema} />
+          <div className="chico">{t.total}</div>
+          <div className="monto">{formatGs(total)}</div>
+          <div className="chico">{`de ${formatGs(meta)} en sus metas · ${pctTotal}%`}</div>
+          <div className="barra-avance"><div style={{ width: `${pctTotal}%` }} /></div>
+          <p className="hero-linea">
+            {meses > 0 ? t.racha(meses) : t.sinRacha}
+            {` · ${conjuntas.length} ${conjuntas.length === 1 ? 'meta' : 'metas'}`}
+          </p>
+          {t.cinta && <Cinta texto={t.cinta} />}
+        </div>
+
+        <Seccion titulo={t.metas} ayuda={t.ayuda.metas}>
+          {conjuntas.length === 0 && <p className="chico">Todavía no hay metas de los dos. <Link to="/objetivos">Creen la primera</Link>.</p>}
+          {conjuntas.map((o) => {
+            const a = avance(o, movimientos);
+            return (
+              <Link key={o.id} to={`/objetivos/${o.id}`} className="tarjeta fila-obj">
+                <Anillo pct={a.pct} color="var(--accent)" />
+                <div className="texto">
+                  <strong>{o.nombre}</strong>
+                  <span className="chico">{`faltan ${formatGs(a.falta)}`}</span>
+                  {cuotaDe(o) > 0 && <span className="meta">{` · cuota ${formatGs(cuotaDe(o))}/mes`}</span>}
                 </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+              </Link>
+            );
+          })}
+        </Seccion>
 
-      <div className="hero">
-        <Decoracion tema={tema} />
-        <div className="chico">{t.total}</div>
-        <div className="monto">{formatGs(total)}</div>
-        <div className="chico">{`de ${formatGs(meta)} en sus metas · ${pctTotal}%`}</div>
-        <div className="barra-avance"><div style={{ width: `${pctTotal}%` }} /></div>
-        <p className="hero-linea">
-          {meses > 0 ? t.racha(meses) : t.sinRacha}
-          {` · ${visibles.length} ${visibles.length === 1 ? 'meta' : 'metas'}`}
-        </p>
-        {t.cinta && <Cinta texto={t.cinta} />}
-      </div>
+        <Seccion titulo={t.casa} ayuda={t.ayuda.casa}>
+          <div className="tarjeta">
+            <strong className="grande">{saldoTexto}</strong>
+            <button type="button" onClick={() => setSaldando(true)}>{t.saldar}</button>
+          </div>
+          {saldando && <FormPago onListo={() => { setSaldando(false); void recargar(); }} />}
+        </Seccion>
 
-      <Seccion titulo={t.metas} ayuda={t.ayuda.metas}>
-        {visibles.map((o) => {
+        <Seccion titulo={t.gastosDe(mesLargo(hoy))} ayuda={t.ayuda.gastos}>
+          <div className="tarjeta">
+            {partes.length === 0 ? (
+              <div className="vacio">
+                <Mascota tema={tema} tamano={64} />
+                <strong>{t.vacioTitulo(mesLargo(hoy))}</strong>
+                <p className="chico">{t.vacioTexto}</p>
+                <Link to="/nuevo/gasto" className="enlace-tarjeta">{t.cargarGasto}</Link>
+              </div>
+            ) : (
+              <div className="dona-fila">
+                <Dona partes={partes} centro={formatGs(totalMes)} />
+                <div className="leyenda">
+                  {partes.map((p) => <span key={p.etiqueta}><i className="punto" style={{ background: p.color }} />{p.etiqueta}</span>)}
+                </div>
+              </div>
+            )}
+          </div>
+        </Seccion>
+
+        <Seccion titulo={t.ahorroMes} ayuda={t.ayuda.ahorroMes}>
+          <div className="tarjeta"><Barras datos={barras} /></div>
+        </Seccion>
+
+        <Seccion titulo={t.actividad} ayuda={t.ayuda.actividad}>
+          <div className="tarjeta">
+            <ul className="actividad">
+              {recientes.map((a) => (
+                <li key={a.id}>
+                  <Icono nombre={a.clase} />
+                  <span className="texto"><strong>{TEXTOS[a.clase]}</strong><br /><span className="meta">{`${nombreDe(a.quien)} · ${fechaCorta(a.fecha)}`}</span></span>
+                  <span className={`monto-act ${a.clase === 'retiro' || a.clase === 'gasto' ? 'negativo' : 'positivo'}`}>{formatGs(a.monto)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Seccion>
+      </section>
+
+      <section className="bloque mio" aria-labelledby="bloque-mio">
+        <h2 id="bloque-mio" className="bloque-titulo">{t.lomio}</h2>
+        <p className="ayuda">{t.lomioAyuda}</p>
+
+        <div className="tarjeta">
+          {personal.tieneSueldo ? (
+            <>
+              <div className="chico">{t.queda}</div>
+              <div className={`cuota ${personal.queda < 0 ? 'negativo' : ''}`}>{formatGs(personal.queda)}</div>
+            </>
+          ) : (
+            <>
+              <p>{t.sinSueldo}</p>
+              <Link to="/mi-plata" className="boton-link">{t.cargarSueldo}</Link>
+            </>
+          )}
+          <div className="chico">{t.saldoCuentas}</div>
+          <div className="grande">{formatGs(saldoMisCuentas)}</div>
+        </div>
+
+        {personales.map((o) => {
           const a = avance(o, movimientos);
           return (
             <Link key={o.id} to={`/objetivos/${o.id}`} className="tarjeta fila-obj">
-              <Anillo pct={a.pct} color={o.tipo === 'conjunto' ? 'var(--accent)' : 'var(--c2)'} />
-              <div className="texto">
-                <strong>{o.nombre}</strong>
-                <span className="chico">{`faltan ${formatGs(a.falta)}`}</span>
-                <span className="meta">{o.tipo === 'conjunto' ? ' · de los dos' : ' · solo tuya'}</span>
-                {cuotaDe(o) > 0 && <span className="meta">{` · cuota ${formatGs(cuotaDe(o))}/mes`}</span>}
-              </div>
+              <Anillo pct={a.pct} color="var(--c2)" tamano={48} />
+              <div className="texto"><strong>{o.nombre}</strong><span className="chico">{`faltan ${formatGs(a.falta)}`}</span></div>
             </Link>
           );
         })}
-      </Seccion>
-
-      <Seccion titulo={t.casa} ayuda={t.ayuda.casa}>
-        <div className="tarjeta">
-          <strong className="grande">{saldoTexto}</strong>
-          <button type="button" onClick={() => setSaldando(true)}>{t.saldar}</button>
-        </div>
-        {saldando && <FormPago onListo={() => { setSaldando(false); void recargar(); }} />}
-      </Seccion>
-
-      <Seccion titulo={t.gastosDe(mesLargo(hoy))} ayuda={t.ayuda.gastos}>
-        <div className="tarjeta">
-          {partes.length === 0 ? (
-            <div className="vacio">
-              <Mascota tema={tema} tamano={64} />
-              <strong>{t.vacioTitulo(mesLargo(hoy))}</strong>
-              <p className="chico">{t.vacioTexto}</p>
-              <Link to="/nuevo/gasto" className="enlace-tarjeta">{t.cargarGasto}</Link>
-            </div>
-          ) : (
-            <div className="dona-fila">
-              <Dona partes={partes} centro={formatGs(totalMes)} />
-              <div className="leyenda">
-                {partes.map((p) => <span key={p.etiqueta}><i className="punto" style={{ background: p.color }} />{p.etiqueta}</span>)}
-              </div>
-            </div>
-          )}
-        </div>
-      </Seccion>
-
-      <Seccion titulo={t.ahorroMes} ayuda={t.ayuda.ahorroMes}>
-        <div className="tarjeta"><Barras datos={barras} /></div>
-      </Seccion>
-
-      <Seccion titulo={t.actividad} ayuda={t.ayuda.actividad}>
-        <div className="tarjeta">
-          <ul className="actividad">
-            {recientes.map((a) => (
-              <li key={a.id}>
-                <Icono nombre={a.clase} />
-                <span className="texto"><strong>{TEXTOS[a.clase]}</strong><br /><span className="meta">{`${nombreDe(a.quien)} · ${fechaCorta(a.fecha)}`}</span></span>
-                <span className={`monto-act ${a.clase === 'retiro' || a.clase === 'gasto' ? 'negativo' : 'positivo'}`}>{formatGs(a.monto)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Seccion>
+        <Link to="/mi-plata" className="enlace-tarjeta">{t.irMiPlata}</Link>
+      </section>
     </div>
   );
 }

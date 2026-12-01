@@ -16,15 +16,16 @@ test('cada tema tiene su propia voz', () => {
   expect(textos('neutro').racha(1)).toBe('1 mes seguido sumando');
 });
 
-test('los pasos iniciales son cuatro en cada tema y llevan a una acción', () => {
+test('cada tema nombra lo de los dos y lo personal', () => {
   for (const tema of ['neutro', 'femenino', 'masculino'] as const) {
     const x = textos(tema);
-    expect(x.pasos).toHaveLength(4);
-    x.pasos.forEach((p) => { expect(p.titulo).toBeTruthy(); expect(p.detalle).toBeTruthy(); expect(p.boton).toBeTruthy(); });
+    expect(x.nuestro).toBeTruthy(); expect(x.lomio).toBeTruthy(); expect(x.queda).toBeTruthy(); expect(x.sinSueldo).toBeTruthy();
     expect(x.ayuda.metas).toBeTruthy();
   }
+  expect(textos('neutro').nuestro).toBe('Lo nuestro');
+  expect(textos('neutro').lomio).toBe('Lo mío');
+  expect(textos('neutro').queda).toBe('Te queda este mes');
 });
-
 test('el tema masculino es más crudo, el neutro sigue claro', () => {
   expect(textos('masculino').teDebe('Ana', '₲ 5')).toContain('Ana');
   expect(textos('masculino').leDebes('Ana', '₲ 5')).toContain('Ana');

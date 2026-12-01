@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
-import type { Categoria, Cuenta, Gasto, Id, Movimiento, Objetivo, PagoSaldo } from '../dominio/tipos';
+import type { Categoria, Cuenta, DescuentoFijo, Gasto, Id, Movimiento, Objetivo, PagoSaldo, Sueldo } from '../dominio/tipos';
 
-type Tabla = 'cuenta' | 'objetivo' | 'movimiento' | 'categoria' | 'gasto' | 'pago_saldo';
+type Tabla = 'cuenta' | 'objetivo' | 'movimiento' | 'categoria' | 'gasto' | 'pago_saldo' | 'descuento_fijo';
 
 function ok<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(r.error.message);
@@ -58,3 +58,16 @@ export async function actualizarPerfil(id: Id, cambios: { nombre: string; avatar
   const { error } = await supabase.from('perfil').update(cambios as never).eq('id', id);
   if (error) throw new Error(error.message);
 }
+
+// Finanzas personales (privadas: la base solo devuelve lo propio).
+export async function listarSueldo(): Promise<Sueldo | null> {
+  const filas = ok<Sueldo[]>(await supabase.from('sueldo').select('*') as never);
+  return filas[0] ?? null;
+}
+export async function guardarSueldo(persona: Id, s: { monto: number; cuenta_id: Id | null; dia_cobro: number | null }): Promise<void> {
+  const { error } = await supabase.from('sueldo').upsert({ persona, ...s } as never, { onConflict: 'persona' });
+  if (error) throw new Error(error.message);
+}
+export const listarDescuentos = () => listar<DescuentoFijo>('descuento_fijo');
+export const crearDescuento = (d: Omit<DescuentoFijo, 'id' | 'persona'>) => insertar('descuento_fijo', d);
+export const borrarDescuento = (id: Id) => borrar('descuento_fijo', id);

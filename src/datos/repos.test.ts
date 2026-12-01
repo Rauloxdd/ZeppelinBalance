@@ -1,4 +1,4 @@
-import { crearMovimiento, listarCuentas } from './repos';
+import { borrarDescuento, crearDescuento, crearMovimiento, guardarSueldo, listarCuentas, listarSueldo } from './repos';
 
 const { from } = vi.hoisted(() => ({ from: vi.fn() }));
 vi.mock('./supabase', () => ({ supabase: { from } }));
@@ -30,4 +30,31 @@ test('listar pide todas las páginas de 1000 filas', async () => {
   expect(await listarCuentas()).toHaveLength(1003);
   expect(rango).toHaveBeenNthCalledWith(1, 0, 999);
   expect(rango).toHaveBeenNthCalledWith(2, 1000, 1999);
+});
+
+test('guardarSueldo hace upsert por persona', async () => {
+  const upsert = vi.fn().mockResolvedValue({ error: null });
+  from.mockReturnValue({ upsert });
+  await guardarSueldo('u1', { monto: 5000000, cuenta_id: 'c1', dia_cobro: 28 });
+  expect(from).toHaveBeenCalledWith('sueldo');
+  expect(upsert).toHaveBeenCalledWith({ persona: 'u1', monto: 5000000, cuenta_id: 'c1', dia_cobro: 28 }, { onConflict: 'persona' });
+});
+
+test('listarSueldo devuelve el sueldo propio o null', async () => {
+  from.mockReturnValue({ select: vi.fn().mockResolvedValue({ data: [{ persona: 'u1', monto: 5, cuenta_id: null, dia_cobro: null }], error: null }) });
+  expect(await listarSueldo()).toEqual({ persona: 'u1', monto: 5, cuenta_id: null, dia_cobro: null });
+  from.mockReturnValue({ select: vi.fn().mockResolvedValue({ data: [], error: null }) });
+  expect(await listarSueldo()).toBeNull();
+});
+
+test('crear y borrar descuentos fijos', async () => {
+  const insert = vi.fn().mockResolvedValue({ error: null });
+  from.mockReturnValue({ insert });
+  await crearDescuento({ nombre: 'IPS', tipo: 'porcentaje', valor: 9 });
+  expect(from).toHaveBeenCalledWith('descuento_fijo');
+  expect(insert).toHaveBeenCalledWith({ nombre: 'IPS', tipo: 'porcentaje', valor: 9 });
+  const eq = vi.fn().mockResolvedValue({ error: null });
+  from.mockReturnValue({ delete: () => ({ eq }) });
+  await borrarDescuento('d1');
+  expect(eq).toHaveBeenCalledWith('id', 'd1');
 });

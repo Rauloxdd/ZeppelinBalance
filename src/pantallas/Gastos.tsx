@@ -6,6 +6,7 @@ import { formatGs } from '../dominio/dinero';
 import { saldoEntre, totalesPorCategoria, totalesPorPersona } from '../dominio/gastos';
 import { Dona, PALETA } from '../ui/graficos';
 import { usarTema } from '../tema/tema';
+import NosotrosTabs from '../ui/NosotrosTabs';
 import FormPago from './FormPago';
 import { porOrden } from './util';
 
@@ -37,7 +38,8 @@ export default function Gastos() {
 
   return (
     <section>
-      <h1>Gastos</h1>
+      <NosotrosTabs />
+      <h1>Gastos de la casa</h1>
       <p className="ayuda">{t.intros.gastos}</p>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button type="button" className="secundario" aria-label="Mes anterior" onClick={() => setMes(sumarMes(mes, -1))}>‹</button>

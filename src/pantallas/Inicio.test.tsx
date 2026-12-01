@@ -42,7 +42,7 @@ describe('Inicio: dashboard', () => {
     render(<MemoryRouter><Inicio /></MemoryRouter>);
     expect(screen.getByText('Total ahorrado')).toBeInTheDocument();
     expect(screen.getByText('₲ 460.000')).toBeInTheDocument();
-    expect(screen.getByText(/de ₲ 1\.500\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/de ₲ 1\.000\.000/)).toBeInTheDocument();
     expect(screen.getByText(/1 mes seguido/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Ahorro mes a mes' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Gastos de diciembre' })).toBeInTheDocument();
