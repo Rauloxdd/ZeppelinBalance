@@ -26,7 +26,7 @@ test('guarda nombre, avatar y color', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Avatar 🚀' }));
   await userEvent.click(screen.getByRole('button', { name: 'Color #F97316' }));
   await userEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }));
-  expect(actualizarPerfil).toHaveBeenCalledWith('u1', { nombre: 'Raúl', avatar: '🚀', color: '#F97316' });
+  expect(actualizarPerfil).toHaveBeenCalledWith('u1', { nombre: 'Raúl', avatar: '🚀', color: '#F97316', tema: 'masculino' });
   expect(recargarSesion).toHaveBeenCalled();
 });
 
@@ -62,4 +62,12 @@ test('salir', async () => {
   abrir();
   await userEvent.click(screen.getByRole('button', { name: 'Salir' }));
   expect(salir).toHaveBeenCalled();
+});
+
+test('elegir estilo: rosa con gatitos o rudo, y se guarda', async () => {
+  abrir();
+  await userEvent.click(screen.getByRole('button', { name: /Rosa con gatitos/ }));
+  expect(document.documentElement.dataset.tema).toBe('femenino');
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }));
+  expect(actualizarPerfil).toHaveBeenCalledWith('u1', expect.objectContaining({ tema: 'femenino' }));
 });

@@ -24,7 +24,7 @@ test('como máximo 3 pesos de letra y ninguno mayor a 700', () => {
   for (const m of todo.matchAll(/font-weight:\s*(\d+)|fontWeight=\{(\d+)\}/g)) pesos.add(Number(m[1] ?? m[2]));
   expect([...pesos].every((p) => p <= 700)).toBe(true);
   expect(pesos.size).toBeLessThanOrEqual(3);
-  const enFuente = html.match(/wght@([\d;]+)/)?.[1].split(';').map(Number) ?? [];
+  const enFuente = [...html.matchAll(/wght@([\d;]+)/g)].flatMap((m) => m[1].split(';').map(Number));
   expect(enFuente.every((p) => p <= 700)).toBe(true);
 });
 

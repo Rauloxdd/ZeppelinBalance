@@ -333,6 +333,13 @@ alter table public.perfil
 
 grant update (nombre, avatar, color) on public.perfil to authenticated;
 
+-- ===== 0007_perfil_tema.sql =====
+-- Perfil: tema visual elegido por cada persona.
+alter table public.perfil
+  add column tema text not null default 'masculino' check (tema in ('femenino', 'masculino'));
+
+grant update (nombre, avatar, color, tema) on public.perfil to authenticated;
+
 -- ===== seed.sql (categorías de arranque) =====
 insert into public.categoria (nombre, pct_persona1) values
   ('Alquiler', 50), ('Expensas', 50), ('Luz', 50), ('Agua', 50), ('Gas', 50),

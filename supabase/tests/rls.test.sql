@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(24);
 
 -- usuarios: A (persona 1) y B (persona 2)
 insert into auth.users (id, email) values
@@ -74,6 +74,12 @@ select lives_ok(
 select throws_ok(
   $$update public.perfil set color = 'rojo' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,
   '23514', null, 'el color tiene que ser #RRGGBB');
+select lives_ok(
+  $$update public.perfil set tema = 'femenino' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,
+  'cada uno puede elegir su tema');
+select throws_ok(
+  $$update public.perfil set tema = 'otro' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,
+  '23514', null, 'el tema es femenino o masculino');
 -- anónimo: sin privilegios sobre las tablas
 set local role anon;
 select set_config('request.jwt.claims', '', true);

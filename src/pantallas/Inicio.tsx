@@ -9,6 +9,8 @@ import { actividad, ahorroPorMes, racha, totalAhorrado, type ClaseActividad } fr
 import Avatar from '../ui/Avatar';
 import { Anillo, Barras, Dona, PALETA } from '../ui/graficos';
 import Icono from '../ui/Icono';
+import { Cinta, Decoracion, Mascota } from '../ui/ilustraciones';
+import { usarTema } from '../tema/tema';
 import FormPago from './FormPago';
 import { porOrden } from './util';
 
@@ -21,6 +23,7 @@ export default function Inicio() {
   const { objetivos, movimientos, gastos, pagos, categorias, recargar } = useDatos();
   const { usuario, otro } = useSesion();
   const [saldando, setSaldando] = useState(false);
+  const { tema, t } = usarTema();
   if (!usuario) return null;
 
   const hoy = new Date();
@@ -33,7 +36,7 @@ export default function Inicio() {
   const pctTotal = meta > 0 ? Math.min(100, Math.floor((total * 100) / meta)) : 0;
   const meses = racha(movimientos, ids, hoy);
 
-  let saldoTexto = 'Están a mano, sin deudas';
+  let saldoTexto = t.alDia;
   if (otro) {
     const [p1, p2] = porOrden(usuario, otro);
     const s = saldoEntre(gastos, pagos, p1.id, p2!.id);
@@ -55,23 +58,26 @@ export default function Inicio() {
       <div className="saludo">
         <Avatar perfil={usuario} tamano={46} />
         <div>
-          <h1>{`¡Hola, ${usuario.nombre}!`}</h1>
+          <h1>{t.saludo(usuario.nombre)}</h1>
           <div className="chico">{hoy.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
         </div>
+        <span className="mascota"><Mascota tema={tema} tamano={52} /></span>
       </div>
 
       <div className="hero">
-        <div className="chico">Total ahorrado</div>
+        <Decoracion tema={tema} />
+        <div className="chico">{t.total}</div>
         <div className="monto">{formatGs(total)}</div>
         <div className="chico">{`de ${formatGs(meta)} en sus metas · ${pctTotal}%`}</div>
         <div className="barra-avance"><div style={{ width: `${pctTotal}%` }} /></div>
         <p className="hero-linea">
-          {meses > 0 ? `${meses} ${meses === 1 ? 'mes seguido' : 'meses seguidos'} sumando` : 'Este mes todavía no sumaron. ¡Se puede arrancar hoy!'}
+          {meses > 0 ? t.racha(meses) : t.sinRacha}
           {` · ${visibles.length} ${visibles.length === 1 ? 'meta' : 'metas'}`}
         </p>
+        {t.cinta && <Cinta texto={t.cinta} />}
       </div>
 
-      <h2>Metas</h2>
+      <h2>{t.metas}</h2>
       {visibles.map((o) => {
         const a = avance(o, movimientos);
         return (
@@ -86,20 +92,21 @@ export default function Inicio() {
         );
       })}
 
-      <h2>La casa</h2>
+      <h2>{t.casa}</h2>
       <div className="tarjeta">
         <strong className="grande">{saldoTexto}</strong>
         <button type="button" onClick={() => setSaldando(true)}>Saldar</button>
       </div>
       {saldando && <FormPago onListo={() => { setSaldando(false); void recargar(); }} />}
 
-      <h2>{`Gastos de ${mesLargo(hoy)}`}</h2>
+      <h2>{t.gastosDe(mesLargo(hoy))}</h2>
       <div className="tarjeta">
         {partes.length === 0 ? (
           <div className="vacio">
-            <strong>{`Todavía no hay gastos en ${mesLargo(hoy)}`}</strong>
-            <p className="chico">Cuando cargues el primero, acá vas a ver en qué se les va la plata.</p>
-            <Link to="/nuevo/gasto" className="enlace-tarjeta">Cargar un gasto</Link>
+            <Mascota tema={tema} tamano={64} />
+            <strong>{t.vacioTitulo(mesLargo(hoy))}</strong>
+            <p className="chico">{t.vacioTexto}</p>
+            <Link to="/nuevo/gasto" className="enlace-tarjeta">{t.cargarGasto}</Link>
           </div>
         ) : (
           <div className="dona-fila">
@@ -111,10 +118,10 @@ export default function Inicio() {
         )}
       </div>
 
-      <h2>Ahorro mes a mes</h2>
+      <h2>{t.ahorroMes}</h2>
       <div className="tarjeta"><Barras datos={barras} /></div>
 
-      <h2>Actividad reciente</h2>
+      <h2>{t.actividad}</h2>
       <div className="tarjeta">
         <ul className="actividad">
           {recientes.map((a) => (

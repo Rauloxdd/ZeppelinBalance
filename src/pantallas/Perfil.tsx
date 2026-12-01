@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { actualizarPerfil } from '../datos/repos';
 import { supabase } from '../datos/supabase';
 import { useSesion } from '../sesion/SesionProvider';
 import Avatar from '../ui/Avatar';
+import { Calavera, Gato } from '../ui/ilustraciones';
+import { aplicarTema } from '../tema/tema';
 
 const AVATARES = ['🙂', '😎', '🤓', '🦊', '🐼', '🐯', '🦄', '🐙', '🚀', '🌈', '🍀', '🔥'];
 const COLORES = ['#7C5CFF', '#14B8A6', '#F97316', '#EC4899', '#3B82F6', '#EAB308', '#22C55E', '#EF4444'];
@@ -13,6 +15,9 @@ export default function Perfil() {
   const [nombre, setNombre] = useState(usuario?.nombre ?? '');
   const [avatar, setAvatar] = useState(usuario?.avatar ?? '🙂');
   const [color, setColor] = useState(usuario?.color ?? '#7C5CFF');
+  const [tema, setTema] = useState<'femenino' | 'masculino'>(usuario?.tema ?? 'masculino');
+  const guardado = useRef(usuario?.tema);
+  useEffect(() => () => aplicarTema(guardado.current), []);
   const [avisoPerfil, setAvisoPerfil] = useState<{ ok: boolean; texto: string } | null>(null);
   const [clave, setClave] = useState('');
   const [clave2, setClave2] = useState('');
@@ -22,7 +27,8 @@ export default function Perfil() {
   async function guardarPerfil() {
     if (!nombre.trim()) { setAvisoPerfil({ ok: false, texto: 'Escribí un nombre' }); return; }
     try {
-      await actualizarPerfil(usuario!.id, { nombre: nombre.trim(), avatar, color });
+      await actualizarPerfil(usuario!.id, { nombre: nombre.trim(), avatar, color, tema });
+      guardado.current = tema;
       await recargar();
       setAvisoPerfil({ ok: true, texto: 'Perfil guardado' });
     } catch (e) { setAvisoPerfil({ ok: false, texto: (e as Error).message }); }
@@ -60,6 +66,15 @@ export default function Perfil() {
           {COLORES.map((c) => (
             <button key={c} type="button" aria-label={`Color ${c}`} aria-pressed={color === c} className={`opcion color ${color === c ? 'activa' : ''}`} style={{ background: c }} onClick={() => setColor(c)} />
           ))}
+        </div>
+        <p className="etiqueta">Estilo de la app</p>
+        <div className="temas">
+          <button type="button" aria-pressed={tema === 'femenino'} className={`tema-opcion ${tema === 'femenino' ? 'activa' : ''}`} onClick={() => { setTema('femenino'); aplicarTema('femenino'); }}>
+            <Gato tamano={44} decorativo />Rosa con gatitos
+          </button>
+          <button type="button" aria-pressed={tema === 'masculino'} className={`tema-opcion ${tema === 'masculino' ? 'activa' : ''}`} onClick={() => { setTema('masculino'); aplicarTema('masculino'); }}>
+            <Calavera tamano={44} decorativo />Rudo, con tatuajes
+          </button>
         </div>
         {avisoPerfil && <p className={avisoPerfil.ok ? 'ok' : 'error'} role="status">{avisoPerfil.texto}</p>}
         <button type="button" onClick={guardarPerfil}>Guardar perfil</button>
