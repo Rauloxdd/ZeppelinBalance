@@ -28,7 +28,7 @@ export default function FormObjetivo({ dueno, onListo }: { dueno: string; onList
         </select>
       </label>
       <label>Meta<input inputMode="numeric" value={meta} onChange={(e) => setMeta(e.target.value)} /></label>
-      <label>Fecha meta (opcional)<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
+      <label>Fecha límite (opcional: con una fecha armamos la cuota mensual)<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" onClick={guardar}>Guardar objetivo</button>
       <button type="button" className="secundario" onClick={onListo}>Cancelar</button>

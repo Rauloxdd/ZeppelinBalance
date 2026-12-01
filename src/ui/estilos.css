@@ -209,6 +209,8 @@ a.tarjeta.fila-obj { display: flex; }
 .pasos li.actual .num { background: var(--accent); color: var(--accent-ink); }
 .boton-link { display: inline-block; margin-top: 8px; padding: 10px 16px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
 .enlace-chico { display: inline-block; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--accent-texto); }
+.cuota { font-size: 36px; font-weight: 700; line-height: 1.1; margin: 4px 0; }
+.plan h2 { margin: 0 0 6px; font-size: 20px; }
 .pregunta summary { cursor: pointer; font-weight: 700; }
 .pregunta p { margin: 10px 0 0; color: var(--muted); }
 :root[data-tema="masculino"] .boton-link { border-radius: 4px; border: 2px solid var(--line); text-transform: uppercase; letter-spacing: 0.05em; box-shadow: var(--sombra); }

@@ -4,6 +4,7 @@ import { useDatos } from '../datos/useDatos';
 import { useSesion } from '../sesion/SesionProvider';
 import { avance, distribucionObjetivo, estimarFecha } from '../dominio/ahorro';
 import { formatGs } from '../dominio/dinero';
+import PlanCuotas from './PlanCuotas';
 
 export default function DetalleObjetivo() {
   const { id } = useParams();
@@ -30,6 +31,7 @@ export default function DetalleObjetivo() {
         <p>{fin ? `A este ritmo llegan en ${fin.toLocaleDateString('es', { month: 'long', year: 'numeric' })}` : 'Sin aportes recientes'}</p>
       </div>
       <Link to={`/nuevo/aporte?objetivo=${o.id}`} className="enlace-tarjeta">➕ Aportar / retirar</Link>
+      <PlanCuotas objetivo={o} movimientos={movimientos} onCambio={() => void recargar()} />
       <h2>Dónde está la plata</h2>
       <ul>
         {distribucionObjetivo(movimientos, o.id).map((d) => {

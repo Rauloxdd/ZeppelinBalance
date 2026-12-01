@@ -5,6 +5,7 @@ import { useSesion } from '../sesion/SesionProvider';
 import { avance } from '../dominio/ahorro';
 import { formatGs } from '../dominio/dinero';
 import { saldoEntre, totalesPorCategoria } from '../dominio/gastos';
+import { planCuotas } from '../dominio/plan';
 import { actividad, ahorroPorMes, racha, totalAhorrado, type ClaseActividad } from '../dominio/resumen';
 import Avatar from '../ui/Avatar';
 import { Anillo, Barras, Dona, PALETA } from '../ui/graficos';
@@ -46,6 +47,7 @@ export default function Inicio() {
   const meta = visibles.reduce((a, o) => a + o.monto_meta, 0);
   const pctTotal = meta > 0 ? Math.min(100, Math.floor((total * 100) / meta)) : 0;
   const meses = racha(movimientos, ids, hoy);
+  const cuotaDe = (o: (typeof visibles)[number]) => { const p = planCuotas(o, movimientos, hoy); return p && !p.vencido ? p.cuota : 0; };
 
   const hecho = [
     cuentas.some((c) => c.dueno === usuario.id),
@@ -128,6 +130,7 @@ export default function Inicio() {
                 <strong>{o.nombre}</strong>
                 <span className="chico">{`faltan ${formatGs(a.falta)}`}</span>
                 <span className="meta">{o.tipo === 'conjunto' ? ' · de los dos' : ' · solo tuya'}</span>
+                {cuotaDe(o) > 0 && <span className="meta">{` · cuota ${formatGs(cuotaDe(o))}/mes`}</span>}
               </div>
             </Link>
           );
