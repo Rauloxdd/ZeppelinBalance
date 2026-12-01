@@ -1,7 +1,7 @@
-export const PALETA = ['#6D4AFF', '#12C2B0', '#FF6B57', '#F59E0B', '#EC4899', '#3B82F6', '#22C55E', '#94A3B8'];
+export const PALETA = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
 
 /** Anillo de progreso 0-100. */
-export function Anillo({ pct, tamano = 56, color = 'var(--brand)', texto }: { pct: number; tamano?: number; color?: string; texto?: string }) {
+export function Anillo({ pct, tamano = 56, color = 'var(--accent)', texto }: { pct: number; tamano?: number; color?: string; texto?: string }) {
   const r = (tamano - 8) / 2;
   const c = 2 * Math.PI * r;
   return (
@@ -34,7 +34,7 @@ export function Dona({ partes, tamano = 132, centro }: { partes: { valor: number
         acumulado += largo;
         return el;
       })}
-      {centro && <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill="var(--ink)">{centro}</text>}
+      {centro && <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fontSize={14} fontWeight={700} fill="var(--ink)">{centro}</text>}
     </svg>
   );
 }
@@ -55,9 +55,9 @@ export function Barras({ datos }: { datos: { etiqueta: string; valor: number }[]
         const ultimo = i === datos.length - 1;
         return (
           <g key={d.etiqueta}>
-            <rect x={x} y={base - h} width={paso * 0.6} height={Math.max(h, d.valor === 0 ? 0 : 2)} rx={6} fill={d.valor < 0 ? 'var(--coral)' : ultimo ? 'var(--brand)' : 'var(--brand2)'} opacity={ultimo ? 1 : 0.85} />
-            {d.valor !== 0 && <text x={x + paso * 0.3} y={base - h - 5} textAnchor="middle" fontSize={10} fill="var(--muted)">{corto(d.valor)}</text>}
-            <text x={x + paso * 0.3} y={base + 16} textAnchor="middle" fontSize={11} fill="var(--muted)">{d.etiqueta}</text>
+            <rect x={x} y={base - h} width={paso * 0.6} height={Math.max(h, d.valor === 0 ? 0 : 2)} rx={6} fill={d.valor < 0 ? 'var(--danger)' : ultimo ? 'var(--accent)' : 'var(--c3)'} />
+            {d.valor !== 0 && <text x={x + paso * 0.3} y={base - h - 5} textAnchor="middle" fontSize={12} fill="var(--muted)">{corto(d.valor)}</text>}
+            <text x={x + paso * 0.3} y={base + 16} textAnchor="middle" fontSize={12} fill="var(--muted)">{d.etiqueta}</text>
           </g>
         );
       })}

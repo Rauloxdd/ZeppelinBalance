@@ -8,10 +8,10 @@ import { saldoEntre, totalesPorCategoria } from '../dominio/gastos';
 import { actividad, ahorroPorMes, racha, totalAhorrado, type ClaseActividad } from '../dominio/resumen';
 import Avatar from '../ui/Avatar';
 import { Anillo, Barras, Dona, PALETA } from '../ui/graficos';
+import Icono from '../ui/Icono';
 import FormPago from './FormPago';
 import { porOrden } from './util';
 
-const ICONOS: Record<ClaseActividad, string> = { aporte: '💰', retiro: '👛', asignacion: '🎯', ajuste: '⚖️', gasto: '🧾', pago: '🤝' };
 const TEXTOS: Record<ClaseActividad, string> = { aporte: 'Aporte', retiro: 'Retiro', asignacion: 'Asignación', ajuste: 'Ajuste de saldo', gasto: 'Gasto', pago: 'Pago de saldo' };
 const mesLargo = (d: Date) => d.toLocaleDateString('es', { month: 'long' });
 const fechaCorta = (f: string) => new Date(Number(f.slice(0, 4)), Number(f.slice(5, 7)) - 1, Number(f.slice(8, 10))).toLocaleDateString('es', { day: 'numeric', month: 'short' }).replace('.', '');
@@ -33,7 +33,7 @@ export default function Inicio() {
   const pctTotal = meta > 0 ? Math.min(100, Math.floor((total * 100) / meta)) : 0;
   const meses = racha(movimientos, ids, hoy);
 
-  let saldoTexto = 'Están al día';
+  let saldoTexto = 'Están a mano, sin deudas';
   if (otro) {
     const [p1, p2] = porOrden(usuario, otro);
     const s = saldoEntre(gastos, pagos, p1.id, p2!.id);
@@ -55,8 +55,8 @@ export default function Inicio() {
       <div className="saludo">
         <Avatar perfil={usuario} tamano={46} />
         <div>
-          <h1>{`Hola, ${usuario.nombre} 👋`}</h1>
-          <div className="chico">{`${hoy.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}`}</div>
+          <h1>{`¡Hola, ${usuario.nombre}!`}</h1>
+          <div className="chico">{hoy.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
         </div>
       </div>
 
@@ -65,10 +65,10 @@ export default function Inicio() {
         <div className="monto">{formatGs(total)}</div>
         <div className="chico">{`de ${formatGs(meta)} en sus metas · ${pctTotal}%`}</div>
         <div className="barra-avance"><div style={{ width: `${pctTotal}%` }} /></div>
-        <div className="chips">
-          <span className="chip">{meses > 0 ? `🔥 ${meses} ${meses === 1 ? 'mes seguido' : 'meses seguidos'} sumando` : '🌱 Este mes todavía no sumaron'}</span>
-          <span className="chip">{`🎯 ${visibles.length} ${visibles.length === 1 ? 'meta' : 'metas'}`}</span>
-        </div>
+        <p className="hero-linea">
+          {meses > 0 ? `${meses} ${meses === 1 ? 'mes seguido' : 'meses seguidos'} sumando` : 'Este mes todavía no sumaron. ¡Se puede arrancar hoy!'}
+          {` · ${visibles.length} ${visibles.length === 1 ? 'meta' : 'metas'}`}
+        </p>
       </div>
 
       <h2>Metas</h2>
@@ -76,16 +76,17 @@ export default function Inicio() {
         const a = avance(o, movimientos);
         return (
           <Link key={o.id} to={`/objetivos/${o.id}`} className="tarjeta fila-obj">
-            <Anillo pct={a.pct} color={o.tipo === 'conjunto' ? 'var(--brand)' : 'var(--coral)'} />
+            <Anillo pct={a.pct} color={o.tipo === 'conjunto' ? 'var(--accent)' : 'var(--c2)'} />
             <div className="texto">
-              <strong>{o.nombre}<span className="etiqueta-tipo">{o.tipo === 'conjunto' ? 'conjunto' : 'mío'}</span></strong>
+              <strong>{o.nombre}</strong>
               <span className="chico">{`faltan ${formatGs(a.falta)}`}</span>
+              <span className="meta">{o.tipo === 'conjunto' ? ' · de los dos' : ' · solo tuya'}</span>
             </div>
           </Link>
         );
       })}
 
-      <h2>Gastos de la casa</h2>
+      <h2>La casa</h2>
       <div className="tarjeta">
         <strong className="grande">{saldoTexto}</strong>
         <button type="button" onClick={() => setSaldando(true)}>Saldar</button>
@@ -95,7 +96,11 @@ export default function Inicio() {
       <h2>{`Gastos de ${mesLargo(hoy)}`}</h2>
       <div className="tarjeta">
         {partes.length === 0 ? (
-          <p className="chico">Todavía no hay gastos este mes. Tocá el + para cargar el primero.</p>
+          <div className="vacio">
+            <strong>{`Todavía no hay gastos en ${mesLargo(hoy)}`}</strong>
+            <p className="chico">Cuando cargues el primero, acá vas a ver en qué se les va la plata.</p>
+            <Link to="/nuevo/gasto" className="enlace-tarjeta">Cargar un gasto</Link>
+          </div>
         ) : (
           <div className="dona-fila">
             <Dona partes={partes} centro={formatGs(totalMes)} />
@@ -114,8 +119,8 @@ export default function Inicio() {
         <ul className="actividad">
           {recientes.map((a) => (
             <li key={a.id}>
-              <span className="icono" aria-hidden="true">{ICONOS[a.clase]}</span>
-              <span className="texto"><strong>{TEXTOS[a.clase]}</strong><br /><span className="chico">{`${nombreDe(a.quien)} · ${fechaCorta(a.fecha)}`}</span></span>
+              <Icono nombre={a.clase} />
+              <span className="texto"><strong>{TEXTOS[a.clase]}</strong><br /><span className="meta">{`${nombreDe(a.quien)} · ${fechaCorta(a.fecha)}`}</span></span>
               <span className={`monto-act ${a.clase === 'retiro' || a.clase === 'gasto' ? 'negativo' : 'positivo'}`}>{formatGs(a.monto)}</span>
             </li>
           ))}

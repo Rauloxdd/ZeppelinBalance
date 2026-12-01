@@ -1,13 +1,14 @@
 import { NavLink } from 'react-router-dom';
+import Icono from './Icono';
 
-const items = [['/', 'Inicio', '🏠'], ['/objetivos', 'Objetivos', '🎯'], ['/gastos', 'Gastos', '🧾'], ['/cuentas', 'Cuentas', '🏦']] as const;
+const items = [['/', 'Inicio', 'inicio'], ['/objetivos', 'Objetivos', 'objetivos'], ['/gastos', 'Gastos', 'gastos'], ['/cuentas', 'Cuentas', 'cuentas']] as const;
 
 export default function BarraInferior() {
   return (
     <nav className="barra" aria-label="Secciones">
       {items.map(([to, nombre, ico]) => (
         <NavLink key={to} to={to} end={to === '/'}>
-          <span className="ico" aria-hidden="true">{ico}</span>
+          <Icono nombre={ico} />
           {nombre}
         </NavLink>
       ))}

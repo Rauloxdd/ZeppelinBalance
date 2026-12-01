@@ -19,7 +19,7 @@ export default function Objetivos() {
     const a = avance(o, movimientos);
     return (
       <Link to={`/objetivos/${o.id}`} className="tarjeta fila-obj" key={o.id}>
-        <Anillo pct={a.pct} color={o.tipo === 'conjunto' ? 'var(--brand)' : 'var(--coral)'} />
+        <Anillo pct={a.pct} color={o.tipo === 'conjunto' ? 'var(--accent)' : 'var(--c2)'} />
         <div className="texto">
           <strong>{o.nombre}</strong>
           <span className="chico">faltan {formatGs(a.falta)} · meta {formatGs(o.monto_meta)}</span>
