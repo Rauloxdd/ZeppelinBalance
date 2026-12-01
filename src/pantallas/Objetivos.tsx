@@ -6,11 +6,13 @@ import { avance } from '../dominio/ahorro';
 import { formatGs } from '../dominio/dinero';
 import type { Objetivo } from '../dominio/tipos';
 import { Anillo } from '../ui/graficos';
+import { usarTema } from '../tema/tema';
 import FormObjetivo from './FormObjetivo';
 
 export default function Objetivos() {
   const { objetivos, movimientos, recargar } = useDatos();
   const { usuario } = useSesion();
+  const { t } = usarTema();
   const [nuevo, setNuevo] = useState(false);
   if (!usuario) return null;
   const activos = objetivos.filter((o) => !o.archivado);
@@ -31,7 +33,7 @@ export default function Objetivos() {
   return (
     <section>
       <h1>Objetivos</h1>
-      <p className="ayuda">Lo que están juntando. Las "conjuntas" las ven y las alimentan los dos; las "mías" son privadas y solo las ves vos.</p>
+      <p className="ayuda">{t.intros.objetivos}</p>
       {nuevo && <FormObjetivo dueno={usuario.id} onListo={() => { setNuevo(false); void recargar(); }} />}
       <h2>Conjuntos</h2>
       {activos.filter((o) => o.tipo === 'conjunto').map(fila)}

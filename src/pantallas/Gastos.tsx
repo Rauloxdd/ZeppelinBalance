@@ -5,6 +5,7 @@ import { useSesion } from '../sesion/SesionProvider';
 import { formatGs } from '../dominio/dinero';
 import { saldoEntre, totalesPorCategoria, totalesPorPersona } from '../dominio/gastos';
 import { Dona, PALETA } from '../ui/graficos';
+import { usarTema } from '../tema/tema';
 import FormPago from './FormPago';
 import { porOrden } from './util';
 
@@ -21,6 +22,7 @@ const etiquetaMes = (mes: string) => {
 export default function Gastos() {
   const { gastos, pagos, categorias, recargar } = useDatos();
   const { usuario, otro } = useSesion();
+  const { t } = usarTema();
   const [mes, setMes] = useState(claveMes(new Date()));
   const [pagando, setPagando] = useState(false);
   if (!usuario || !otro) return null;
@@ -36,7 +38,7 @@ export default function Gastos() {
   return (
     <section>
       <h1>Gastos</h1>
-      <p className="ayuda">Los gastos de la casa, mes por mes. Cada gasto se reparte según el porcentaje de su categoría y la app calcula quién le debe a quién.</p>
+      <p className="ayuda">{t.intros.gastos}</p>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button type="button" className="secundario" aria-label="Mes anterior" onClick={() => setMes(sumarMes(mes, -1))}>‹</button>
         <strong style={{ flex: 1, textAlign: 'center' }}>{etiquetaMes(mes)}</strong>

@@ -4,6 +4,7 @@ import { useSesion } from '../sesion/SesionProvider';
 import { saldoCuenta, sinAsignar } from '../dominio/ahorro';
 import { formatGs } from '../dominio/dinero';
 import type { Cuenta } from '../dominio/tipos';
+import { usarTema } from '../tema/tema';
 import FormAjuste from './FormAjuste';
 import FormCuenta from './FormCuenta';
 
@@ -12,6 +13,7 @@ type Modo = { tipo: 'ajuste' | 'editar'; cuenta: Cuenta } | { tipo: 'nueva' } | 
 export default function Cuentas() {
   const { cuentas, movimientos, sinAsignarPorCuenta, recargar } = useDatos();
   const { usuario, otro } = useSesion();
+  const { t } = usarTema();
   const [modo, setModo] = useState<Modo>(null);
   if (!usuario) return null;
 
@@ -41,7 +43,7 @@ export default function Cuentas() {
   return (
     <section>
       <h1>Cuentas</h1>
-      <p className="ayuda">Dónde está la plata: bancos, billeteras y efectivo. Si marcás una cuenta como privada, la otra persona no la ve.</p>
+      <p className="ayuda">{t.intros.cuentas}</p>
       {modo?.tipo === 'ajuste' && <FormAjuste cuenta={modo.cuenta} saldoApp={saldoCuenta(movimientos, modo.cuenta.id)} persona={usuario.id} onListo={cerrar} />}
       {modo?.tipo === 'editar' && <FormCuenta cuenta={modo.cuenta} dueno={usuario.id} onListo={cerrar} />}
       {modo?.tipo === 'nueva' && <FormCuenta dueno={usuario.id} onListo={cerrar} />}

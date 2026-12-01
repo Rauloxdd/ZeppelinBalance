@@ -6,12 +6,24 @@ const ocultar = { 'aria-hidden': true } as const;
 export function Gato({ tamano = 56, decorativo = false }: { tamano?: number; decorativo?: boolean }) {
   return (
     <svg {...base} width={tamano} height={tamano} {...(decorativo ? ocultar : { role: 'img', 'aria-label': 'Gatito' })}>
-      <path d="M13 26 14 7 29 16M51 26 50 7 35 16" fill="var(--surface)" />
-      <ellipse cx="32" cy="36" rx="22" ry="19" fill="var(--surface)" />
-      <circle cx="23" cy="34" r="2.6" fill="var(--ink)" /><circle cx="41" cy="34" r="2.6" fill="var(--ink)" />
-      <path d="M29.5 40h5L32 43z" fill="var(--accent)" stroke="var(--accent)" />
-      <path d="M32 43q-3 4-6 2M32 43q3 4 6 2M7 38l12 2M7 45l12-2M57 38l-12 2M57 45l-12-2" strokeWidth={2} />
-      <circle cx="17" cy="41" r="3" fill="var(--accent)" stroke="none" opacity=".35" /><circle cx="47" cy="41" r="3" fill="var(--accent)" stroke="none" opacity=".35" />
+      <path d="M13 27 14 8 29 17M51 27 50 8 35 17" fill="var(--surface)" />
+      <path d="M16 22 17 13 24 17M48 22 47 13 40 17" fill="var(--accent)" stroke="none" opacity=".6" />
+      <ellipse cx="32" cy="37" rx="22" ry="19" fill="var(--surface)" />
+      <circle cx="23" cy="36" r="4.2" fill="var(--ink)" /><circle cx="41" cy="36" r="4.2" fill="var(--ink)" />
+      <circle cx="24.6" cy="34.4" r="1.5" fill="#FFFFFF" stroke="none" /><circle cx="42.6" cy="34.4" r="1.5" fill="#FFFFFF" stroke="none" />
+      <path d="M30.5 41.5h3L32 43z" fill="var(--accent)" stroke="var(--accent)" strokeWidth={2} />
+      <path d="M32 43.5q-2.5 3.5-5 1.5M32 43.5q2.5 3.5 5 1.5" strokeWidth={2} />
+      <circle cx="15.5" cy="42" r="3.6" fill="var(--accent)" stroke="none" opacity=".55" /><circle cx="48.5" cy="42" r="3.6" fill="var(--accent)" stroke="none" opacity=".55" />
+      <path d="M6 40l9 1.5M6 46l9-1M58 40l-9 1.5M58 46l-9-1" strokeWidth={1.8} />
+      <path d="M44 12 54 6 52 18zM44 12 34 6 36 18z" fill="var(--accent)" strokeWidth={2} /><circle cx="44" cy="12" r="3" fill="var(--surface)" strokeWidth={2} />
+    </svg>
+  );
+}
+
+export function Estrella({ tamano = 30, color = '#FFE08A' }: { tamano?: number; color?: string }) {
+  return (
+    <svg {...base} width={tamano} height={tamano} {...ocultar}>
+      <path d="M32 6l7.5 17 18.5 2-13.8 12.6L48 56 32 46.6 16 56l3.8-18.4L6 25l18.5-2z" fill={color} strokeWidth={2.5} />
     </svg>
   );
 }
@@ -97,13 +109,13 @@ export function Decoracion({ tema }: { tema: Tema }) {
     return (
       <span className="decoracion" aria-hidden="true">
         <span className="d1"><Flor tamano={46} /></span>
-        <span className="d2"><Flor tamano={30} color="#F9C5DA" /></span>
-        <span className="d3"><Corazon tamano={22} /></span>
-        <span className="d4"><Gato tamano={44} decorativo /></span>
+        <span className="d2"><Estrella tamano={32} /></span>
+        <span className="d3"><Corazon tamano={24} /></span>
+        <span className="d4"><Gato tamano={46} decorativo /></span>
+        <span className="d6"><Estrella tamano={20} color="#C9B5FF" /></span>
       </span>
     );
-  }
-  if (tema === 'masculino') {
+  }  if (tema === 'masculino') {
     return (
       <span className="decoracion" aria-hidden="true">
         <span className="d1"><Revolver tamano={52} /></span>

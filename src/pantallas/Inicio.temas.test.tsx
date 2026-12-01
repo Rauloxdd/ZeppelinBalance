@@ -24,7 +24,7 @@ test('tema masculino: voz rústica, calavera y cinta de tatuaje', () => {
   tema.actual = 'masculino';
   abrir();
   expect(screen.getByText('El botín')).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Blancos a liquidar' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Blancos a reventar' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Munición ahorrada' })).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'NACIDO PARA AHORRAR' })).toBeInTheDocument();
   expect(screen.getAllByRole('img', { name: 'Calavera' }).length).toBeGreaterThan(0);
