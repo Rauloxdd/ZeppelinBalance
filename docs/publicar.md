@@ -13,14 +13,9 @@ Todo esto se hace una sola vez. Necesitás una cuenta de GitHub (ya tenés), una
    ```
    (`TU_PROJECT_REF` está en la URL del panel: `https://supabase.com/dashboard/project/<ESTE_VALOR>`.)
 3. Cargá las categorías de arranque: en el panel, **SQL Editor**, pegá el contenido de `supabase/seed.sql` y ejecutalo.
-4. **Authentication → Sign In / Providers → Email**: dejá activado el mail, y en **Authentication → Sign In / Providers** desactivá **Allow new users to sign up** (registro cerrado).
-5. **Authentication → Emails → Magic Link** (es la plantilla del código): cambiá el cuerpo por algo como
-   ```html
-   <p>Tu código para entrar a ZeppelinBalance es: <b>{{ .Token }}</b></p>
-   ```
-   y el asunto por "Tu código de ingreso". Verificá que el largo del código (OTP length) sea **6**.
-6. **Authentication → Users → Add user → Create new user**: creá **primero tu usuario** (tu mail, marcá "Auto Confirm User") y **después** el de tu amiga. El primero queda como persona 1 y la segunda como persona 2 (el orden importa para los porcentajes de reparto). Un tercero va a ser rechazado.
-7. **Project Settings → API**: copiá la **Project URL** y la clave **anon / publishable**. No uses nunca la clave `service_role` en la app.
+4. **Authentication → Sign In / Providers**: dejá activado **Email**, desactivá **Allow new users to sign up** (registro cerrado) y desactivá **Confirm email** (los usuarios los creás vos).
+5. **Authentication → Users → Add user → Create new user**: creá **primero tu usuario** (tu mail y una contraseña, con "Auto Confirm User") y **después el de tu amiga**. El primero queda como persona 1 y la segunda como persona 2 (el orden importa para los porcentajes de reparto). Un tercero va a ser rechazado. Cada uno entra a la app con ese mail y esa contraseña.
+6. (No hace falta configurar mails: la app usa mail y contraseña.)7. **Project Settings → API**: copiá la **Project URL** y la clave **anon / publishable**. No uses nunca la clave `service_role` en la app.
 
 ## 2. Publicar la app en Cloudflare Pages
 

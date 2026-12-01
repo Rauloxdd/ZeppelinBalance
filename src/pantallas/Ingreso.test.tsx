@@ -2,29 +2,33 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Ingreso from './Ingreso';
 
-const { signInWithOtp, verifyOtp } = vi.hoisted(() => ({ signInWithOtp: vi.fn(), verifyOtp: vi.fn() }));
-vi.mock('../datos/supabase', () => ({ supabase: { auth: { signInWithOtp, verifyOtp } } }));
+const { signInWithPassword } = vi.hoisted(() => ({ signInWithPassword: vi.fn() }));
+vi.mock('../datos/supabase', () => ({ supabase: { auth: { signInWithPassword } } }));
 
-beforeEach(() => { signInWithOtp.mockReset(); verifyOtp.mockReset(); });
+beforeEach(() => signInWithPassword.mockReset());
 
-test('pide código y entra', async () => {
-  signInWithOtp.mockResolvedValue({ error: null });
-  verifyOtp.mockResolvedValue({ error: null });
+test('entra con mail y contraseña', async () => {
+  signInWithPassword.mockResolvedValue({ error: null });
   const u = userEvent.setup();
   render(<Ingreso />);
   await u.type(screen.getByLabelText('Mail'), 'a@b.com');
-  await u.click(screen.getByRole('button', { name: 'Enviar código' }));
-  expect(signInWithOtp).toHaveBeenCalledWith({ email: 'a@b.com', options: { shouldCreateUser: false } });
-  await u.type(await screen.findByLabelText('Código'), '123456');
+  await u.type(screen.getByLabelText('Contraseña'), 'secreta-123');
   await u.click(screen.getByRole('button', { name: 'Entrar' }));
-  expect(verifyOtp).toHaveBeenCalledWith({ email: 'a@b.com', token: '123456', type: 'email' });
+  expect(signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.com', password: 'secreta-123' });
 });
 
-test('mail sin acceso', async () => {
-  signInWithOtp.mockResolvedValue({ error: { message: 'x' } });
+test('datos incorrectos muestran un aviso', async () => {
+  signInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials' } });
   const u = userEvent.setup();
   render(<Ingreso />);
   await u.type(screen.getByLabelText('Mail'), 'z@z.com');
-  await u.click(screen.getByRole('button', { name: 'Enviar código' }));
-  await waitFor(() => expect(screen.getByText('Ese mail no tiene acceso')).toBeInTheDocument());
+  await u.type(screen.getByLabelText('Contraseña'), 'mala');
+  await u.click(screen.getByRole('button', { name: 'Entrar' }));
+  await waitFor(() => expect(screen.getByText('Mail o contraseña incorrectos')).toBeInTheDocument());
+});
+
+test('no deja restos de texto raro en la pantalla', () => {
+  const { container } = render(<Ingreso />);
+  expect(container.textContent).not.toContain('`n');
+  expect(screen.getByText('ZeppelinBalance')).toBeInTheDocument();
 });
