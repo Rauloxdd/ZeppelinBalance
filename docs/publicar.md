@@ -27,7 +27,7 @@ Todo esto se hace una sola vez. Necesitás una cuenta de GitHub (ya tenés), una
    - Output directory: `dist`
    - Variables de entorno: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (los valores del paso 1.7)
 4. Cuando termine, Cloudflare te da una dirección `https://algo.pages.dev`. Copiala y pegala en Supabase: **Authentication → URL Configuration → Site URL**.
-5. Para que las pantallas internas funcionen al recargar, ya está incluido `public/_redirects` (`/* /index.html 200`).
+5. Para que las pantallas internas funcionen al recargar, el repo incluye `wrangler.jsonc` con el fallback de aplicación de una sola página. No agregues un archivo `_redirects`: en Cloudflare provoca un bucle y el deploy falla.
 
 ## 3. Probar en el iPhone
 
