@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { actualizarNombre, guardarCategoria } from '../datos/repos';
+import { guardarCategoria } from '../datos/repos';
 import { useDatos } from '../datos/useDatos';
 import { useSesion } from '../sesion/SesionProvider';
 import type { Categoria } from '../dominio/tipos';
+import Avatar from '../ui/Avatar';
 import { porOrden } from './util';
 
 const pctValido = (t: string) => t !== '' && /^\d{1,3}$/.test(t) && Number(t) <= 100;
@@ -26,19 +27,28 @@ function FilaCategoria({ c, quien, onCambio }: { c: Categoria; quien: string; on
   );
 }
 
-export default function Ajustes() {
+export default function Casa() {
   const { categorias, recargar } = useDatos();
-  const { usuario, otro, salir } = useSesion();
+  const { usuario, otro } = useSesion();
   const [nueva, setNueva] = useState('');
-  const [nombre, setNombre] = useState(usuario?.nombre ?? '');
   if (!usuario) return null;
-  const [p1] = porOrden(usuario, otro);
+  const [p1, p2] = porOrden(usuario, otro);
   const refrescar = () => { void recargar(); };
 
   return (
     <section>
-      <h1>Ajustes</h1>
-      <h2>Categorías</h2>
+      <h1>Casa</h1>
+      <div className="miembros">
+        {[p1, p2].map((p) => p && (
+          <div className="tarjeta miembro" key={p.id}>
+            <Avatar perfil={p} tamano={56} />
+            <strong>{p.nombre}</strong>
+            <span className="chico">{p.orden === 1 ? 'Persona 1' : 'Persona 2'}</span>
+          </div>
+        ))}
+      </div>
+      <h2>Reparto por categoría</h2>
+      <p className="chico">El porcentaje es lo que paga {p1.nombre}; el resto lo paga {p2?.nombre ?? 'la otra persona'}. Cada gasto puede cambiarlo solo para ese gasto.</p>
       {categorias.filter((c) => !c.archivada).map((c) => <FilaCategoria key={`${c.id}-${c.pct_persona1}`} c={c} quien={p1.nombre} onCambio={refrescar} />)}
       <label>Nueva categoría<input value={nueva} onChange={(e) => setNueva(e.target.value)} /></label>
       <button type="button" onClick={async () => {
@@ -47,10 +57,6 @@ export default function Ajustes() {
         setNueva('');
         refrescar();
       }}>Agregar</button>
-      <h2>Mi perfil</h2>
-      <label>Mi nombre<input value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>
-      <button type="button" onClick={async () => { if (nombre.trim()) await actualizarNombre(usuario.id, nombre.trim()); }}>Guardar nombre</button>
-      <button type="button" className="secundario" onClick={() => void salir()}>Salir</button>
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { useDatos } from '../datos/useDatos';
 import { useSesion } from '../sesion/SesionProvider';
 import { formatGs } from '../dominio/dinero';
 import { saldoEntre, totalesPorCategoria, totalesPorPersona } from '../dominio/gastos';
+import { Dona, PALETA } from '../ui/graficos';
 import FormPago from './FormPago';
 import { porOrden } from './util';
 
@@ -46,7 +47,19 @@ export default function Gastos() {
       {pagando && <FormPago onListo={() => { setPagando(false); void recargar(); }} />}
       <p>{`Pagaste ${formatGs(porPersona.pagado[usuario.id] ?? 0)} / te corresponde ${formatGs(porPersona.corresponde[usuario.id] ?? 0)}`}</p>
       <h2>Por categoría</h2>
-      {[...porCat.entries()].map(([id, total]) => <p key={id}>{`${nombreCat(id)} ${formatGs(total)}`}</p>)}
+      {porCat.size > 0 && (
+        <div className="tarjeta dona-fila">
+          <Dona
+            partes={[...porCat.entries()].map(([id, valor], i) => ({ valor, color: PALETA[i % PALETA.length], etiqueta: nombreCat(id) }))}
+            centro={formatGs([...porCat.values()].reduce((a, b) => a + b, 0))}
+          />
+          <div className="leyenda">
+            {[...porCat.entries()].map(([id, total], i) => (
+              <span key={id}><i className="punto" style={{ background: PALETA[i % PALETA.length] }} /><b>{`${nombreCat(id)} ${formatGs(total)}`}</b></span>
+            ))}
+          </div>
+        </div>
+      )}
       <h2>Gastos</h2>
       {delMes.length === 0 && <p className="chico">Sin gastos este mes</p>}
       {delMes.map((g) => (

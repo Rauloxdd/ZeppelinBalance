@@ -1,9 +1,9 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../datos/supabase';
 import type { Perfil } from '../dominio/tipos';
 
-interface Sesion { usuario: Perfil | null; otro: Perfil | null; cargando: boolean; haySesion: boolean; error: string | null; salir(): Promise<void> }
-const Ctx = createContext<Sesion>({ usuario: null, otro: null, cargando: true, haySesion: false, error: null, salir: async () => {} });
+interface Sesion { usuario: Perfil | null; otro: Perfil | null; cargando: boolean; haySesion: boolean; error: string | null; salir(): Promise<void>; recargar(): Promise<void> }
+const Ctx = createContext<Sesion>({ usuario: null, otro: null, cargando: true, haySesion: false, error: null, salir: async () => {}, recargar: async () => {} });
 export const useSesion = () => useContext(Ctx);
 
 export function SesionProvider({ children }: { children: ReactNode }) {
@@ -24,19 +24,20 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  useEffect(() => {
-    if (!userId) return;
-    supabase.from('perfil').select('*').order('orden').then(({ data, error }) => {
-      setError(error ? error.message : null);
-      setPerfiles((data ?? []) as Perfil[]);
-      setCargando(false);
-    });
-  }, [userId]);
+  const cargarPerfiles = useCallback(async () => {
+    const { data, error } = await supabase.from('perfil').select('*').order('orden');
+    setError(error ? error.message : null);
+    setPerfiles((data ?? []) as Perfil[]);
+    setCargando(false);
+  }, []);
 
+  useEffect(() => {
+    if (userId) void cargarPerfiles();
+  }, [userId, cargarPerfiles]);
   const usuario = perfiles.find((p) => p.id === userId) ?? null;
   const otro = perfiles.find((p) => p.id !== userId) ?? null;
   return (
-    <Ctx.Provider value={{ usuario, otro, cargando, haySesion: userId !== null, error, salir: async () => { await supabase.auth.signOut(); } }}>
+    <Ctx.Provider value={{ usuario, otro, cargando, haySesion: userId !== null, error, recargar: cargarPerfiles, salir: async () => { await supabase.auth.signOut(); } }}>
       {children}
     </Ctx.Provider>
   );

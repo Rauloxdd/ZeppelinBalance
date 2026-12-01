@@ -5,6 +5,7 @@ import { useSesion } from '../sesion/SesionProvider';
 import { avance } from '../dominio/ahorro';
 import { formatGs } from '../dominio/dinero';
 import type { Objetivo } from '../dominio/tipos';
+import { Anillo } from '../ui/graficos';
 import FormObjetivo from './FormObjetivo';
 
 export default function Objetivos() {
@@ -17,10 +18,12 @@ export default function Objetivos() {
   const fila = (o: Objetivo) => {
     const a = avance(o, movimientos);
     return (
-      <Link to={`/objetivos/${o.id}`} className="tarjeta" key={o.id} style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
-        <strong>{o.nombre}</strong>
-        <div className="barra-avance"><div style={{ width: `${a.pct}%` }} /></div>
-        <span>{a.pct}%</span> <span className="chico">faltan {formatGs(a.falta)}</span>
+      <Link to={`/objetivos/${o.id}`} className="tarjeta fila-obj" key={o.id}>
+        <Anillo pct={a.pct} color={o.tipo === 'conjunto' ? 'var(--brand)' : 'var(--coral)'} />
+        <div className="texto">
+          <strong>{o.nombre}</strong>
+          <span className="chico">faltan {formatGs(a.falta)} · meta {formatGs(o.monto_meta)}</span>
+        </div>
       </Link>
     );
   };

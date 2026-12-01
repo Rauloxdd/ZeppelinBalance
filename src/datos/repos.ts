@@ -54,7 +54,7 @@ export const borrarGasto = (id: Id) => borrar('gasto', id);
 export const listarPagos = () => listar<PagoSaldo>('pago_saldo');
 export const crearPago = (p: Omit<PagoSaldo, 'id' | 'creado_por'>) => insertar('pago_saldo', p);
 
-export async function actualizarNombre(id: Id, nombre: string): Promise<void> {
-  const { error } = await supabase.from('perfil').update({ nombre } as never).eq('id', id);
+export async function actualizarPerfil(id: Id, cambios: { nombre: string; avatar: string; color: string }): Promise<void> {
+  const { error } = await supabase.from('perfil').update(cambios as never).eq('id', id);
   if (error) throw new Error(error.message);
 }

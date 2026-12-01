@@ -325,6 +325,14 @@ grant select, insert, update on public.objetivo, public.categoria to authenticat
 
 grant execute on function public.es_miembro() to authenticated;
 
+-- ===== 0006_perfil_avatar_color.sql =====
+-- Perfil: avatar (emoji) y color propios.
+alter table public.perfil
+  add column avatar text not null default '🙂' check (char_length(avatar) between 1 and 8),
+  add column color text not null default '#7C5CFF' check (color ~ '^#[0-9A-Fa-f]{6}$');
+
+grant update (nombre, avatar, color) on public.perfil to authenticated;
+
 -- ===== seed.sql (categorías de arranque) =====
 insert into public.categoria (nombre, pct_persona1) values
   ('Alquiler', 50), ('Expensas', 50), ('Luz', 50), ('Agua', 50), ('Gas', 50),

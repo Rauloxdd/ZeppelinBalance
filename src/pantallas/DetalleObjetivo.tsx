@@ -21,13 +21,15 @@ export default function DetalleObjetivo() {
   return (
     <section>
       <Link to="/objetivos">← Objetivos</Link>
-      <h1>{o.nombre}</h1>
-      <div className="barra-avance"><div style={{ width: `${a.pct}%` }} /></div>
-      <p>{formatGs(a.ahorrado)} de {formatGs(o.monto_meta)} · {a.pct}%</p>
-      <p>{`Faltan ${formatGs(a.falta)}`}</p>
-      {o.fecha_meta && <p className="chico">Fecha meta: {o.fecha_meta}</p>}
-      <p>{fin ? `A este ritmo llegan en ${fin.toLocaleDateString('es', { month: 'long', year: 'numeric' })}` : 'Sin aportes recientes'}</p>
-      <Link to={`/nuevo/aporte?objetivo=${o.id}`}>Aportar / retirar</Link>
+      <div className="hero">
+        <h1>{o.nombre}</h1>
+        <div className="barra-avance"><div style={{ width: `${a.pct}%` }} /></div>
+        <p>{formatGs(a.ahorrado)} de {formatGs(o.monto_meta)} · {a.pct}%</p>
+        <p>{`Faltan ${formatGs(a.falta)}`}</p>
+        {o.fecha_meta && <p className="chico">Fecha meta: {o.fecha_meta}</p>}
+        <p>{fin ? `A este ritmo llegan en ${fin.toLocaleDateString('es', { month: 'long', year: 'numeric' })}` : 'Sin aportes recientes'}</p>
+      </div>
+      <Link to={`/nuevo/aporte?objetivo=${o.id}`} className="enlace-tarjeta">➕ Aportar / retirar</Link>
       <h2>Dónde está la plata</h2>
       <ul>
         {distribucionObjetivo(movimientos, o.id).map((d) => {

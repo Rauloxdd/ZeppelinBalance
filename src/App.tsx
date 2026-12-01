@@ -6,7 +6,8 @@ import Objetivos from './pantallas/Objetivos';
 import DetalleObjetivo from './pantallas/DetalleObjetivo';
 import Gastos from './pantallas/Gastos';
 import Cuentas from './pantallas/Cuentas';
-import Ajustes from './pantallas/Ajustes';
+import Casa from './pantallas/Casa';
+import Perfil from './pantallas/Perfil';
 import FormAporte from './pantallas/FormAporte';
 import FormGasto from './pantallas/FormGasto';
 import Layout from './ui/Layout';
@@ -33,7 +34,8 @@ function Contenido() {
           <Route path="/objetivos/:id" element={<DetalleObjetivo />} />
           <Route path="/gastos" element={<Gastos />} />
           <Route path="/cuentas" element={<Cuentas />} />
-          <Route path="/ajustes" element={<Ajustes />} />
+          <Route path="/casa" element={<Casa />} />
+          <Route path="/perfil" element={<Perfil />} />
           <Route path="/nuevo/aporte" element={<FormAporte />} />
           <Route path="/nuevo/gasto" element={<FormGasto />} />
         </Route>

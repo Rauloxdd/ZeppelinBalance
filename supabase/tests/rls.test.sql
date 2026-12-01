@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(22);
 
 -- usuarios: A (persona 1) y B (persona 2)
 insert into auth.users (id, email) values
@@ -68,6 +68,12 @@ select is((select count(*)::int from public.gasto where id = 'd1111111-0000-0000
   'B no pudo borrar un gasto creado por A');
 select is((select nombre from public.objetivo where id = 'b1111111-0000-0000-0000-000000000002'), 'Notebook A',
   'B no pudo editar el objetivo personal de A');
+select lives_ok(
+  $$update public.perfil set nombre = 'Raulo', avatar = '🚀', color = '#22AACC' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,
+  'cada uno puede cambiar su nombre, avatar y color');
+select throws_ok(
+  $$update public.perfil set color = 'rojo' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,
+  '23514', null, 'el color tiene que ser #RRGGBB');
 -- anónimo: sin privilegios sobre las tablas
 set local role anon;
 select set_config('request.jwt.claims', '', true);
