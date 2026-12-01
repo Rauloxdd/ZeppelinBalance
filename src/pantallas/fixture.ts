@@ -35,5 +35,5 @@ export const pagos: PagoSaldo[] = [];
 
 export const datos = {
   cuentas, objetivos, movimientos, categorias, gastos, pagos,
-  cargando: false, error: null, recargar: () => Promise.resolve(),
+  cargando: false, error: null, recargar: vi.fn(() => Promise.resolve()), sinAsignarPorCuenta: {} as Record<string, number>,
 };

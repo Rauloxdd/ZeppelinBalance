@@ -4,22 +4,24 @@ import { crearGasto } from '../datos/repos';
 import { useDatos } from '../datos/useDatos';
 import { useSesion } from '../sesion/SesionProvider';
 import { parseGs } from '../dominio/dinero';
+import { hoyLocal } from '../dominio/fechas';
 
 export default function FormGasto() {
   const { categorias, recargar } = useDatos();
   const { usuario, otro } = useSesion();
   const navegar = useNavigate();
   const activas = categorias.filter((c) => !c.archivada);
-  const [categoriaId, setCategoriaId] = useState(activas[0]?.id ?? '');
+  const [categoriaElegida, setCategoriaElegida] = useState('');
   const [pctTexto, setPctTexto] = useState<string | null>(null);
   const [monto, setMonto] = useState('');
   const [pago, setPago] = useState(usuario?.id ?? '');
-  const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
+  const [fecha, setFecha] = useState(hoyLocal());
   const [descripcion, setDescripcion] = useState('');
   const [error, setError] = useState<string | null>(null);
   if (!usuario) return null;
 
   const soyUno = usuario.orden === 1;
+  const categoriaId = activas.find((c) => c.id === categoriaElegida)?.id ?? activas[0]?.id ?? '';
   const categoria = categorias.find((c) => c.id === categoriaId);
   const pctCat = categoria?.pct_persona1 ?? 50;
   const vosCat = soyUno ? pctCat : 100 - pctCat;
@@ -44,7 +46,7 @@ export default function FormGasto() {
       <h1>Nuevo gasto</h1>
       <label>Monto<input inputMode="numeric" value={monto} onChange={(e) => setMonto(e.target.value)} /></label>
       <label>Categoría
-        <select value={categoriaId} onChange={(e) => { setCategoriaId(e.target.value); setPctTexto(null); }}>
+        <select value={categoriaId} onChange={(e) => { setCategoriaElegida(e.target.value); setPctTexto(null); }}>
           {activas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
       </label>

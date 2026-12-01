@@ -56,6 +56,10 @@ export function puedeRetirar(movs: Movimiento[], objetivoId: Id, monto: number):
   return monto <= saldoObjetivo(movs, objetivoId);
 }
 
+export function puedeRetirarDeCuenta(movs: Movimiento[], objetivoId: Id, cuentaId: Id, monto: number): boolean {
+  return monto <= suma(movs.filter((m) => m.objetivo_id === objetivoId && m.cuenta_id === cuentaId), efectoObjetivo);
+}
+
 export function puedeAsignar(movs: Movimiento[], cuentaId: Id, monto: number): boolean {
   return monto <= sinAsignar(movs, cuentaId);
 }

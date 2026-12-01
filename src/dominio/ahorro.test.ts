@@ -1,4 +1,4 @@
-import { saldoCuenta, saldoObjetivo, distribucionObjetivo, sinAsignar, avance, estimarFecha, puedeRetirar, puedeAsignar } from './ahorro';
+import { puedeRetirarDeCuenta, saldoCuenta, saldoObjetivo, distribucionObjetivo, sinAsignar, avance, estimarFecha, puedeRetirar, puedeAsignar } from './ahorro';
 import type { Movimiento, Objetivo } from './tipos';
 
 let n = 0;
@@ -44,4 +44,11 @@ test('estimarFecha si ya llegó devuelve hoy', () => {
   const hoy = new Date(2026, 11, 1);
   const lleno = [mov('aporte', 1000000, 'O1', 'C1')];
   expect(estimarFecha(O1, lleno, hoy)).toEqual(hoy);
+});
+
+test('puedeRetirarDeCuenta mira lo que el objetivo tiene en esa cuenta', () => {
+  expect(puedeRetirarDeCuenta(movs, 'O1', 'C2', 200001)).toBe(false);
+  expect(puedeRetirarDeCuenta(movs, 'O1', 'C2', 200000)).toBe(true);
+  expect(puedeRetirarDeCuenta(movs, 'O1', 'C1', 260000)).toBe(true);
+  expect(puedeRetirarDeCuenta(movs, 'O1', 'C1', 260001)).toBe(false);
 });

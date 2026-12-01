@@ -13,6 +13,16 @@ vi.mock('../sesion/SesionProvider', async () => { const f = await import('./fixt
 beforeEach(() => { guardarCategoria.mockReset().mockResolvedValue(undefined); actualizarNombre.mockReset().mockResolvedValue(undefined); salir.mockReset(); });
 
 describe('Inicio', () => {
+  test('al saldar se recargan los datos de la pantalla', async () => {
+    crearPago.mockResolvedValue(undefined);
+    const { datos } = await import('./fixture');
+    datos.recargar.mockClear();
+    render(<MemoryRouter><Inicio /></MemoryRouter>);
+    await userEvent.click(screen.getByRole('button', { name: 'Saldar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(datos.recargar).toHaveBeenCalledTimes(1);
+  });
+
   test('objetivos con avance, saldo y botón Saldar', async () => {
     render(<MemoryRouter><Inicio /></MemoryRouter>);
     expect(screen.getByText('Mudanza')).toBeInTheDocument();

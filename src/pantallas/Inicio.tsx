@@ -9,7 +9,7 @@ import FormPago from './FormPago';
 import { porOrden } from './util';
 
 export default function Inicio() {
-  const { objetivos, movimientos, gastos, pagos } = useDatos();
+  const { objetivos, movimientos, gastos, pagos, recargar } = useDatos();
   const { usuario, otro } = useSesion();
   const [saldando, setSaldando] = useState(false);
   if (!usuario) return null;
@@ -45,7 +45,7 @@ export default function Inicio() {
         <p>{saldoTexto}</p>
         <button type="button" onClick={() => setSaldando(true)}>Saldar</button>
       </div>
-      {saldando && <FormPago onListo={() => setSaldando(false)} />}
+      {saldando && <FormPago onListo={() => { setSaldando(false); void recargar(); }} />}
     </section>
   );
 }

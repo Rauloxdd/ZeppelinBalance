@@ -7,8 +7,22 @@ function ok<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(r.error.message);
   return (r.data ?? []) as T;
 }
+const PAGINA = 1000;
 async function listar<T>(tabla: Tabla): Promise<T[]> {
-  return ok<T[]>(await supabase.from(tabla).select('*') as never);
+  const todas: T[] = [];
+  for (let desde = 0; ; desde += PAGINA) {
+    const r = await supabase.from(tabla).select('*').order('id').range(desde, desde + PAGINA - 1);
+    const pagina = ok<T[]>(r as never);
+    todas.push(...pagina);
+    if (pagina.length < PAGINA) return todas;
+  }
+}
+
+/** Lo "sin asignar" de cada cuenta visible, calculado en la base con todos los movimientos. */
+export async function listarSinAsignar(): Promise<Record<Id, number>> {
+  const { data, error } = await supabase.rpc('sin_asignar_todas');
+  if (error) throw new Error(error.message);
+  return Object.fromEntries(((data ?? []) as { cuenta_id: Id; monto: number }[]).map((r) => [r.cuenta_id, Number(r.monto)]));
 }
 async function insertar(tabla: Tabla, fila: object): Promise<void> {
   const { error } = await supabase.from(tabla).insert(fila as never);

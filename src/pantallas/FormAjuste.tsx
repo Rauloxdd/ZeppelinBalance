@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { crearMovimiento } from '../datos/repos';
 import { parseGs, formatGs } from '../dominio/dinero';
+import { hoyLocal } from '../dominio/fechas';
 import type { Cuenta } from '../dominio/tipos';
 
 export default function FormAjuste({ cuenta, saldoApp, persona, onListo }: { cuenta: Cuenta; saldoApp: number; persona: string; onListo(): void }) {
@@ -13,7 +14,7 @@ export default function FormAjuste({ cuenta, saldoApp, persona, onListo }: { cue
     const diferencia = real - saldoApp;
     if (diferencia !== 0) {
       try {
-        await crearMovimiento({ fecha: new Date().toISOString().slice(0, 10), tipo: 'ajuste', monto: diferencia, persona, objetivo_id: null, cuenta_id: cuenta.id });
+        await crearMovimiento({ fecha: hoyLocal(), tipo: 'ajuste', monto: diferencia, persona, objetivo_id: null, cuenta_id: cuenta.id });
       } catch (e) { setError((e as Error).message); return; }
     }
     onListo();

@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(17);
 
 -- usuarios: A (persona 1) y B (persona 2)
 insert into auth.users (id, email) values
@@ -25,7 +25,8 @@ insert into public.objetivo (id, tipo, dueno, nombre, monto_meta) values
 insert into public.movimiento (tipo, monto, persona, objetivo_id, cuenta_id) values
   ('aporte', 100000, 'aaaaaaaa-0000-0000-0000-000000000001', 'b1111111-0000-0000-0000-000000000001', 'a1111111-0000-0000-0000-000000000002'),
   ('aporte', 70000, 'aaaaaaaa-0000-0000-0000-000000000001', 'b1111111-0000-0000-0000-000000000002', 'a1111111-0000-0000-0000-000000000002'),
-  ('ajuste', 5000, 'aaaaaaaa-0000-0000-0000-000000000001', null, 'a1111111-0000-0000-0000-000000000002');
+  ('ajuste', 5000, 'aaaaaaaa-0000-0000-0000-000000000001', null, 'a1111111-0000-0000-0000-000000000002'),
+  ('asignacion', 5000, 'aaaaaaaa-0000-0000-0000-000000000001', 'b1111111-0000-0000-0000-000000000002', 'a1111111-0000-0000-0000-000000000002');
 insert into public.gasto (id, monto, categoria_id, pago, pct_persona1)
   select 'd1111111-0000-0000-0000-000000000001', 90000, id, 'aaaaaaaa-0000-0000-0000-000000000001', 50 from public.categoria limit 1;
 
@@ -50,6 +51,14 @@ select is((select count(*)::int from public.cuenta where nombre = 'Visible A'), 
 select is((select count(*)::int from public.objetivo where nombre = 'Notebook A'), 0, 'B no ve el objetivo personal de A');
 select is((select count(*)::int from public.movimiento where cuenta_id = 'a1111111-0000-0000-0000-000000000002'), 2,
   'B ve solo lo conjunto y lo sin asignar de la cuenta visible, no el aporte al objetivo personal');
+select is(public.sin_asignar('a1111111-0000-0000-0000-000000000002'), 0::bigint,
+  'lo sin asignar que ve B descuenta lo que A asignó a su objetivo personal');
+select throws_ok(
+  $$insert into public.movimiento (tipo, monto, persona, objetivo_id, cuenta_id) values ('asignacion', 1000, 'bbbbbbbb-0000-0000-0000-000000000002', 'b1111111-0000-0000-0000-000000000001', 'a1111111-0000-0000-0000-000000000002')$$,
+  null, null, 'B no puede asignar plata que A ya asignó a su objetivo privado');
+select throws_ok(
+  $$insert into public.movimiento (tipo, monto, persona, objetivo_id, cuenta_id) values ('retiro', 100001, 'bbbbbbbb-0000-0000-0000-000000000002', 'b1111111-0000-0000-0000-000000000001', 'a1111111-0000-0000-0000-000000000002')$$,
+  null, null, 'no se puede retirar de una cuenta más de lo que el objetivo tiene en ella');
 -- B intenta borrar el gasto de A y editar su objetivo personal (no debe afectar nada)
 delete from public.gasto where id = 'd1111111-0000-0000-0000-000000000001';
 update public.objetivo set nombre = 'hackeado' where id = 'b1111111-0000-0000-0000-000000000002';

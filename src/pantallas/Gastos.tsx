@@ -43,7 +43,7 @@ export default function Gastos() {
       {saldo && <p>{saldo.deudor === usuario.id ? `Le debés ${formatGs(saldo.monto)} a ${otro.nombre}` : `${otro.nombre} te debe ${formatGs(saldo.monto)}`}</p>}
       {!saldo && <p>Están al día</p>}
       <button type="button" onClick={() => setPagando(true)}>Saldar</button>
-      {pagando && <FormPago onListo={() => setPagando(false)} />}
+      {pagando && <FormPago onListo={() => { setPagando(false); void recargar(); }} />}
       <p>{`Pagaste ${formatGs(porPersona.pagado[usuario.id] ?? 0)} / te corresponde ${formatGs(porPersona.corresponde[usuario.id] ?? 0)}`}</p>
       <h2>Por categoría</h2>
       {[...porCat.entries()].map(([id, total]) => <p key={id}>{`${nombreCat(id)} ${formatGs(total)}`}</p>)}

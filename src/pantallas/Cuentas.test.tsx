@@ -14,6 +14,7 @@ vi.mock('../datos/useDatos', () => ({
       { id: 'c2', dueno: 'u2', nombre: 'Principal', banco: 'Ueno', privada: false },
     ],
     movimientos: [mv('aporte', 300000, 'o1'), mv('retiro', 50000, 'o1'), mv('ajuste', 20000, null)],
+    sinAsignarPorCuenta: {},
     recargar,
   }),
 }));

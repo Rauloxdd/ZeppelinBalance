@@ -53,3 +53,13 @@ test('cuentas ofrecidas: conjunto solo visibles; personal solo mías', () => {
   expect(screen.getByRole('option', { name: /Visión/ })).toBeInTheDocument();
   expect(screen.queryByRole('option', { name: /Ueno/ })).toBeNull();
 });
+
+test('retiro mayor a lo que el objetivo tiene en la cuenta elegida se rechaza', async () => {
+  abrir();
+  await userEvent.selectOptions(screen.getByLabelText('Tipo'), 'retiro');
+  await userEvent.selectOptions(screen.getByLabelText('Cuenta'), 'c2');
+  await userEvent.type(screen.getByLabelText('Monto'), '200001');
+  await enviar();
+  expect(screen.getByText('Ese objetivo no tiene tanto en esa cuenta')).toBeInTheDocument();
+  expect(crearMovimiento).not.toHaveBeenCalled();
+});

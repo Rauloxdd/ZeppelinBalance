@@ -10,7 +10,7 @@ import FormCuenta from './FormCuenta';
 type Modo = { tipo: 'ajuste' | 'editar'; cuenta: Cuenta } | { tipo: 'nueva' } | null;
 
 export default function Cuentas() {
-  const { cuentas, movimientos, recargar } = useDatos();
+  const { cuentas, movimientos, sinAsignarPorCuenta, recargar } = useDatos();
   const { usuario, otro } = useSesion();
   const [modo, setModo] = useState<Modo>(null);
   if (!usuario) return null;
@@ -20,7 +20,7 @@ export default function Cuentas() {
   const delOtro = cuentas.filter((c) => c.dueno !== usuario.id);
 
   function fila(c: Cuenta) {
-    const sa = sinAsignar(movimientos, c.id);
+    const sa = sinAsignarPorCuenta[c.id] ?? sinAsignar(movimientos, c.id);
     const mia = c.dueno === usuario!.id;
     return (
       <div className="tarjeta" key={c.id}>

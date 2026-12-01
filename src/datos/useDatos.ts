@@ -4,9 +4,9 @@ import type { Categoria, Cuenta, Gasto, Movimiento, Objetivo, PagoSaldo } from '
 
 interface Datos {
   cuentas: Cuenta[]; objetivos: Objetivo[]; movimientos: Movimiento[]; categorias: Categoria[];
-  gastos: Gasto[]; pagos: PagoSaldo[];
+  gastos: Gasto[]; pagos: PagoSaldo[]; sinAsignarPorCuenta: Record<string, number>;
 }
-const vacio: Datos = { cuentas: [], objetivos: [], movimientos: [], categorias: [], gastos: [], pagos: [] };
+const vacio: Datos = { cuentas: [], objetivos: [], movimientos: [], categorias: [], gastos: [], pagos: [], sinAsignarPorCuenta: {} };
 
 export function useDatos() {
   const [datos, setDatos] = useState<Datos>(vacio);
@@ -15,10 +15,10 @@ export function useDatos() {
 
   const recargar = useCallback(async () => {
     try {
-      const [cuentas, objetivos, movimientos, categorias, gastos, pagos] = await Promise.all([
-        r.listarCuentas(), r.listarObjetivos(), r.listarMovimientos(), r.listarCategorias(), r.listarGastos(), r.listarPagos(),
+      const [cuentas, objetivos, movimientos, categorias, gastos, pagos, sinAsignarPorCuenta] = await Promise.all([
+        r.listarCuentas(), r.listarObjetivos(), r.listarMovimientos(), r.listarCategorias(), r.listarGastos(), r.listarPagos(), r.listarSinAsignar(),
       ]);
-      setDatos({ cuentas, objetivos, movimientos, categorias, gastos, pagos });
+      setDatos({ cuentas, objetivos, movimientos, categorias, gastos, pagos, sinAsignarPorCuenta });
       setError(null);
     } catch (e) {
       setError((e as Error).message);
