@@ -1,0 +1,72 @@
+begin;
+select plan(14);
+
+-- usuarios: A (persona 1) y B (persona 2)
+insert into auth.users (id, email) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'a@test.com'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', 'b@test.com');
+
+select is((select orden::int from public.perfil where id = 'aaaaaaaa-0000-0000-0000-000000000001'), 1, 'el primero es persona 1');
+select is((select orden::int from public.perfil where id = 'bbbbbbbb-0000-0000-0000-000000000002'), 2, 'el segundo es persona 2');
+select throws_ok(
+  $$insert into auth.users (id, email) values ('cccccccc-0000-0000-0000-000000000003', 'c@test.com')$$,
+  null, null, 'un tercer usuario es rechazado');
+
+-- A carga datos
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+
+insert into public.cuenta (id, nombre, banco, privada) values
+  ('a1111111-0000-0000-0000-000000000001', 'Privada A', 'Itaú', true),
+  ('a1111111-0000-0000-0000-000000000002', 'Visible A', 'Ueno', false);
+insert into public.objetivo (id, tipo, dueno, nombre, monto_meta) values
+  ('b1111111-0000-0000-0000-000000000001', 'conjunto', null, 'Mudanza', 1000000),
+  ('b1111111-0000-0000-0000-000000000002', 'personal', 'aaaaaaaa-0000-0000-0000-000000000001', 'Notebook A', 500000);
+insert into public.movimiento (tipo, monto, persona, objetivo_id, cuenta_id) values
+  ('aporte', 100000, 'aaaaaaaa-0000-0000-0000-000000000001', 'b1111111-0000-0000-0000-000000000001', 'a1111111-0000-0000-0000-000000000002'),
+  ('aporte', 70000, 'aaaaaaaa-0000-0000-0000-000000000001', 'b1111111-0000-0000-0000-000000000002', 'a1111111-0000-0000-0000-000000000002'),
+  ('ajuste', 5000, 'aaaaaaaa-0000-0000-0000-000000000001', null, 'a1111111-0000-0000-0000-000000000002');
+insert into public.gasto (id, monto, categoria_id, pago, pct_persona1)
+  select 'd1111111-0000-0000-0000-000000000001', 90000, id, 'aaaaaaaa-0000-0000-0000-000000000001', 50 from public.categoria limit 1;
+
+select throws_ok(
+  $$insert into public.movimiento (tipo, monto, persona, objetivo_id, cuenta_id) values ('aporte', 1000, 'aaaaaaaa-0000-0000-0000-000000000001', 'b1111111-0000-0000-0000-000000000001', 'a1111111-0000-0000-0000-000000000001')$$,
+  null, null, 'aporte a objetivo conjunto en cuenta privada se rechaza');
+select throws_ok(
+  $$update public.cuenta set privada = true where id = 'a1111111-0000-0000-0000-000000000002'$$,
+  null, null, 'no se puede hacer privada una cuenta con plata de un objetivo conjunto');
+select throws_ok(
+  $$insert into public.movimiento (tipo, monto, persona, objetivo_id, cuenta_id) values ('ajuste', 1000, 'aaaaaaaa-0000-0000-0000-000000000001', 'b1111111-0000-0000-0000-000000000001', 'a1111111-0000-0000-0000-000000000002')$$,
+  null, null, 'un ajuste no puede tener objetivo');
+select throws_ok(
+  $$insert into public.movimiento (tipo, monto, persona, objetivo_id, cuenta_id) values ('aporte', 0, 'aaaaaaaa-0000-0000-0000-000000000001', 'b1111111-0000-0000-0000-000000000001', 'a1111111-0000-0000-0000-000000000002')$$,
+  null, null, 'un aporte requiere monto positivo');
+
+-- B mira
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
+
+select is((select count(*)::int from public.cuenta where nombre = 'Privada A'), 0, 'B no ve la cuenta privada de A');
+select is((select count(*)::int from public.cuenta where nombre = 'Visible A'), 1, 'B ve la cuenta visible de A');
+select is((select count(*)::int from public.objetivo where nombre = 'Notebook A'), 0, 'B no ve el objetivo personal de A');
+select is((select count(*)::int from public.movimiento where cuenta_id = 'a1111111-0000-0000-0000-000000000002'), 2,
+  'B ve solo lo conjunto y lo sin asignar de la cuenta visible, no el aporte al objetivo personal');
+-- B intenta borrar el gasto de A y editar su objetivo personal (no debe afectar nada)
+delete from public.gasto where id = 'd1111111-0000-0000-0000-000000000001';
+update public.objetivo set nombre = 'hackeado' where id = 'b1111111-0000-0000-0000-000000000002';
+
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select is((select count(*)::int from public.gasto where id = 'd1111111-0000-0000-0000-000000000001'), 1,
+  'B no pudo borrar un gasto creado por A');
+select is((select nombre from public.objetivo where id = 'b1111111-0000-0000-0000-000000000002'), 'Notebook A',
+  'B no pudo editar el objetivo personal de A');
+-- anónimo
+set local role anon;
+select set_config('request.jwt.claims', '', true);
+select is(
+  (select (select count(*) from public.perfil) + (select count(*) from public.cuenta) + (select count(*) from public.objetivo)
+        + (select count(*) from public.movimiento) + (select count(*) from public.categoria) + (select count(*) from public.gasto)
+        + (select count(*) from public.pago_saldo))::int,
+  0, 'un anónimo no ve ninguna fila');
+
+select * from finish();
+rollback;
