@@ -239,3 +239,4 @@ a.tarjeta.fila-obj { display: flex; }
 :root[data-tema="femenino"] .subtabs-opciones { border-radius: 999px; }
 :root[data-tema="femenino"] .subtabs-opciones a { border-radius: 999px; }
 :root[data-tema="femenino"] .subtabs-opciones a.active { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+:root[data-tema="masculino"] .saludo h1 { font-size: 30px; line-height: 1.1; }

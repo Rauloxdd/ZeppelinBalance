@@ -26,6 +26,7 @@ export interface Textos {
   ahorroMes: string; actividad: string; cinta: string | null;
   racha(n: number): string; sinRacha: string;
   comoSeUsa: string;
+  nuevoAporte: string; nuevoGasto: string;
   nuestro: string; nuestroAyuda: string; lomio: string; lomioAyuda: string;
   queda: string; sinSueldo: string; cargarSueldo: string; saldoCuentas: string; irMiPlata: string;
   ayuda: { metas: string; casa: string; gastos: string; ahorroMes: string; actividad: string };
@@ -35,6 +36,7 @@ export interface Textos {
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 const NEUTRO: Textos = {
+  nuevoAporte: 'Nuevo aporte', nuevoGasto: 'Nuevo gasto',
   saludo: (n) => `¡Hola, ${n}!`, total: 'Total ahorrado', metas: 'Metas', casa: 'La casa', alDia: 'Están a mano, sin deudas',
   teDebe: (n, m) => `${n} te debe ${m}`, leDebes: (n, m) => `Le debés ${m} a ${n}`, saldar: 'Saldar',
   gastosDe: (m) => `Gastos de ${m}`, vacioTitulo: (m) => `Todavía no hay gastos en ${m}`,
@@ -61,6 +63,7 @@ const NEUTRO: Textos = {
 };
 
 const FEMENINO: Textos = {
+  nuevoAporte: 'Sumar al tesorito', nuevoGasto: 'Anotar un gastito',
   saludo: (n) => `¡Holi, ${n}! ♡`, total: 'Tu tesorito', metas: 'Sueños por cumplir', casa: 'Nuestro nidito', alDia: 'Todo en orden, ¡miau! ♡',
   teDebe: (n, m) => `${n} te debe ${m} ♡ ¡pedile con cariñito!`, leDebes: (n, m) => `Le debés ${m} a ${n} ♡ ¡no te olvides, bebé!`, saldar: 'Saldar ♡',
   gastosDe: (m) => `Gastitos de ${m}`, vacioTitulo: (m) => `Ni un gastito en ${m} ♡`,
@@ -87,31 +90,31 @@ const FEMENINO: Textos = {
 };
 
 const MASCULINO: Textos = {
-  saludo: (n) => `¿Qué carajo mirás, ${n}?`, total: 'El botín', metas: 'Blancos a reventar', casa: 'El quilombo de la casa', alDia: 'Nadie debe un carajo. Qué embole.',
-  teDebe: (n, m) => `${n} te debe ${m}. Cobrale, pelotudo, no seas blando.`, leDebes: (n, m) => `Le debés ${m} a ${n}. Pagá de una vez, forro.`, saldar: 'Pagar de una vez, boludo',
-  gastosDe: (m) => `La plata que quemaste en ${m}`, vacioTitulo: (m) => `Ni un mango gastado en ${m}. ¿Te moriste o qué?`,
-  vacioTexto: 'Cargá un gasto, la puta madre. Algo gastaste seguro.', cargarGasto: 'Cargar un gasto, dale, forro',
+  nuevoAporte: 'Meter guita, dale', nuevoGasto: 'Anotar una cagada',
+  saludo: (n) => `¿Qué carajo mirás, ${n}, pedazo de vago?`, total: 'El botín', metas: 'Blancos a reventar', casa: 'El quilombo de la casa', alDia: 'Nadie le debe un carajo a nadie. Qué embole de mierda.',
+  teDebe: (n, m) => `${n} te debe ${m}, y vos haciéndote el boludo. Andá a cobrarle ya, forro.`, leDebes: (n, m) => `Le debés ${m} a ${n}, muerto de hambre. Pagá de una vez, forro.`, saldar: 'Pagar de una vez, pelotudo',
+  gastosDe: (m) => `La guita que quemaste en ${m}, boludo`, vacioTitulo: (m) => `Ni un mango gastado en ${m}. ¿Te moriste, pelotudo?`,
+  vacioTexto: 'Cargá un gasto, la puta madre. Algo gastaste, no me vengas a hacer el santo.', cargarGasto: 'Anotar la cagada, dale',
   ahorroMes: 'Munición ahorrada', actividad: 'El parte de guerra', cinta: 'NACIDO PARA AHORRAR',
-  racha: (n) => `${plural(n, 'mes seguido', 'meses seguidos')} ahorrando. Mirá vos, el boludo aprendió.`, sinRacha: 'Este mes no ahorraste una mierda. Movete, boludo.',
-  comoSeUsa: 'Leé cómo se usa, no seas pelotudo',
-  nuestro: 'Lo de los dos', nuestroAyuda: 'Lo que manejan juntos, metas y quilombo de la casa. Los dos lo ven, no se hagan los boludos.',
-  lomio: 'Lo mío, que nadie se meta', lomioAyuda: 'Solo lo ves vos, así que el otro que se joda: sueldo, metas y cuentas privadas.',
-  queda: 'Te queda este mes (si no la quemaste toda)', sinSueldo: 'Cargá tu sueldo, no seas tacaño con los datos, y mirá cuánto te sobra después de gastarla.',
-  cargarSueldo: 'Cargar mi sueldo, dale', saldoCuentas: 'Lo que tenés en las cuentas', irMiPlata: 'Ir a mi guita',
+  racha: (n) => `${plural(n, 'mes seguido', 'meses seguidos')} ahorrando. Mirá vos, el pelotudo aprendió.`, sinRacha: 'Este mes no ahorraste una mierda. Dejá de hacerte el vivo y movete.',
+  comoSeUsa: 'Leé cómo se usa, pelotudo, no me hagas repetirlo',
+  nuestro: 'Lo de los dos', nuestroAyuda: 'Lo que manejan juntos, metas y quilombo de la casa. Los dos lo ven, así que dejen de hacerse los boludos.',
+  lomio: 'Lo mío, que nadie se meta', lomioAyuda: 'Solo lo ves vos, así que el otro que se joda: sueldo, metas y cuentas privadas. Nadie te mira la guita.',
+  queda: 'Te queda este mes (si no la quemaste toda, derrochador)', sinSueldo: 'Cargá tu sueldo, tacaño de mierda, y mirá cuánto te sobra después de gastarla toda.',
+  cargarSueldo: 'Cargar mi sueldo, dale pelotudo', saldoCuentas: 'Lo que tenés en las cuentas, si es que tenés', irMiPlata: 'Ir a mi guita, carajo',
   ayuda: {
-    metas: 'Lo que están juntando, si es que juntan algo. Tocá una meta para ver el detalle y aportar.',
+    metas: 'Lo que están juntando, si es que juntan algo, vagos. Tocá una meta para ver el detalle y aportar.',
     casa: 'Quién le debe a quién. "Saldar" anota que ya pagaron, así dejan de hacerse los boludos.',
-    gastos: 'A dónde carajo se fue la plata de la casa este mes.',
-    ahorroMes: 'Cuánto aportaron cada mes. Los meses en cero son una vergüenza.',
+    gastos: 'A dónde carajo se fue la plata de la casa este mes, derrochadores.',
+    ahorroMes: 'Cuánto aportaron cada mes. Los meses en cero son una vergüenza de mierda.',
     actividad: 'Lo último que cargaron, los dos. Todo queda anotado, no se hagan los boludos.',
   },
   intros: {
-    objetivos: 'Lo que juntan los dos, si juntan algo. Tus metas personales están en Mi plata y ahí nadie se mete, que se jodan.',
-    gastos: 'En qué se les va la plata de la casa. Cada gasto se reparte según el porcentaje de su categoría y la app dice quién es el que debe.',
-    cuentas: 'Dónde está la guita: bancos, billeteras y efectivo. Si la cuenta es privada, el otro no ve un carajo.',
+    objetivos: 'Lo que juntan los dos, si juntan algo, vagos. Tus metas personales están en Mi plata y ahí nadie se mete, que se jodan.',
+    gastos: 'En qué carajo se les va la plata de la casa. Cada gasto se reparte según el porcentaje de su categoría y la app dice quién es el que debe, así que dejen de hacerse los giles.',
+    cuentas: 'Dónde está la guita: bancos, billeteras y efectivo. Si la cuenta es privada, el otro no ve un carajo y que se joda.',
   },
 };
-
 export function textos(tema: Tema): Textos {
   return tema === 'femenino' ? FEMENINO : tema === 'masculino' ? MASCULINO : NEUTRO;
 }
